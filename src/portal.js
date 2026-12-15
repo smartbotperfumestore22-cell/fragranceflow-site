@@ -1687,19 +1687,30 @@ async function tabAccounts(mode) {
   }
   el.innerHTML = `<form id="f-acc" class="p-form" novalidate>
       <h2 class="p-h2">متجر جديد وحساب تاجر</h2>
-      <div class="p-grid2"><label>البريد الإلكتروني للتاجر<input type="email" name="email" required dir="ltr" autocomplete="off"></label>
+      <div class="p-grid2"><label>البريد الإلكتروني للتاجر <small>(اختياري الآن)</small><input type="email" name="email" dir="ltr" autocomplete="off"></label>
       <label>المتجر<select name="store"><option value="">+ متجر جديد</option>${S.stores.map((x) => `<option value="${esc(x.id)}">${esc(x.name)} (${esc(x.id)})</option>`).join("")}</select></label></div>
       <div class="p-grid2 p-newstore"><label>store_id (في الرابط)<input name="store_id" dir="ltr" placeholder="parfumerie-x" pattern="[a-z0-9][a-z0-9-]{1,40}"></label>
         <label>اسم المتجر<input name="name" maxlength="80"></label>
         <label>المدينة<input name="city" maxlength="60"></label>
         <label>رقم الواتساب<input name="whatsapp" inputmode="tel" dir="ltr" placeholder="0612345678"></label></div>
-      <p class="p-small">يبدأ المتجر الجديد بفترة تجريبية مدتها 7 أيام. يحصل التاجر على كلمة سر مؤقتة ترسلها له أنت.</p>
-      <button class="d-btn" type="submit">أنشئ الحساب</button></form>
+      <p class="p-small" id="acc-hint"></p>
+      <button class="d-btn" type="submit">أنشئ المتجر</button></form>
     <div id="acc-result"></div>`;
   const f = document.getElementById("f-acc"), ns = el.querySelector(".p-newstore"), out = document.getElementById("acc-result");
-  const toggle = () => { ns.hidden = !!f.store.value; };
+  const hint = document.getElementById("acc-hint"), btn = f.querySelector("[type=submit]");
+  // le compte marchand peut venir plus tard: l'equipe prepare souvent la boutique avant d'avoir l'adresse du marchand
+  const toggle = () => {
+    ns.hidden = !!f.store.value;
+    const avecCompte = !!f.email.value.trim() || !!f.store.value;
+    btn.textContent = f.store.value ? "أنشئ الحساب" : avecCompte ? "أنشئ المتجر والحساب" : "أنشئ المتجر";
+    hint.textContent = f.store.value
+      ? "سيحصل التاجر على كلمة سر مؤقتة ترسلها له أنت."
+      : avecCompte
+        ? "يبدأ المتجر بفترة تجريبية مدتها 7 أيام، ويحصل التاجر على كلمة سر مؤقتة ترسلها له أنت."
+        : "بدون بريد إلكتروني، يُنشأ المتجر وحده: تدخل عطوره وصوره الآن، وتنشئ حساب التاجر من «ملف المتجر» فيما بعد.";
+  };
   if (S.prefill && S.stores.some((x) => x.id === S.prefill)) { f.store.value = S.prefill; S.prefill = ""; setTimeout(() => f.email.focus(), 50); }
-  f.store.addEventListener("change", toggle); toggle();
+  f.store.addEventListener("change", toggle); f.email.addEventListener("input", toggle); toggle();
   f.name.addEventListener("input", () => { if (!f.store_id.dataset.touched) f.store_id.value = f.name.value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40); });
   f.store_id.addEventListener("input", () => { f.store_id.dataset.touched = "1"; });
   el.addEventListener("click", copyHandler);
@@ -1708,10 +1719,33 @@ async function tabAccounts(mode) {
     const body = { email: f.email.value.trim() };
     if (f.store.value) body.store_id = f.store.value;
     else Object.assign(body, { store_id: f.store_id.value.trim(), name: f.name.value.trim(), city: f.city.value.trim(), whatsapp: f.whatsapp.value.trim() });
-    if (!/^\S+@\S+\.\S+$/.test(body.email)) return toast("اكتب بريداً إلكترونياً صحيحاً.", true);
+    if (f.store.value && !body.email) return toast("اكتب بريد التاجر لإنشاء حسابه.", true);
+    if (body.email && !/^\S+@\S+\.\S+$/.test(body.email)) return toast("اكتب بريداً إلكترونياً صحيحاً.", true);
     if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(body.store_id || "")) return toast("store_id: أحرف صغيرة (a-z) وأرقام و - فقط.", true);
     if (!f.store.value && !body.name) return toast("اكتب اسم المتجر.", true);
-    const b = f.querySelector("[type=submit]"); b.disabled = true; b.textContent = "جارٍ الإنشاء…";
+    const b = f.querySelector("[type=submit]"); const lbl = b.textContent;
+    b.disabled = true; b.textContent = "جارٍ الإنشاء…";
+
+    if (!body.email) {   // le magasin seul: pas de compte marchand pour l'instant
+      const ins = await sb.from("stores").insert({ id: body.store_id, name: body.name, city: body.city || null, whatsapp: body.whatsapp || null }).select().single();
+      b.disabled = false; b.textContent = lbl;
+      if (ins.error) return toast(/duplicate|unique/i.test(ins.error.message) ? "هذا store_id مستعمل من قبل." : "لم يتم إنشاء المتجر.", true);
+      const all = await sb.from("stores").select("*").order("name");
+      if (!all.error) S.stores = all.data;
+      // le magasin vient de naitre: la liste du formulaire ne le connait pas encore
+      if (!Array.from(f.store.options).some((o) => o.value === ins.data.id)) {
+        f.store.add(new Option(`${ins.data.name} (${ins.data.id})`, ins.data.id));
+      }
+      out.innerHTML = `<div class="p-share"><p>تم إنشاء <b>${esc(ins.data.name)}</b> بدون حساب تاجر.</p>
+        <p class="p-small">أدخل عطوره وصوره الآن. وعندما يصلك بريد التاجر، أنشئ حسابه من «ملف المتجر».</p>
+        <div class="p-linkrow"><input readonly dir="ltr" value="${esc(storeLink(ins.data))}" aria-label="رابط المتجر"></div>
+        <div class="p-review"><button type="button" class="d-btn" data-copy="${esc(storeLink(ins.data))}">انسخ الرابط</button>
+        <button type="button" class="p-link" data-acc="${esc(ins.data.id)}">أنشئ حساب التاجر الآن</button></div></div>`;
+      const go = out.querySelector("[data-acc]");
+      if (go) go.addEventListener("click", () => { f.store.value = go.dataset.acc; toggle(); f.email.focus(); out.innerHTML = ""; });
+      f.reset(); toggle(); toast("تم إنشاء المتجر ✓");
+      return;
+    }
     let r; try { r = await teamCall("createMerchant", body); } catch (er) { r = { error: "failed" }; }
     b.disabled = false; b.textContent = "أنشئ الحساب";
     if (r.error) return toast(r.error === "invalid" ? "هذا الإجراء خاص بفريق RihaFlow." : (r.message || "لم يتم إنشاء الحساب."), true);
