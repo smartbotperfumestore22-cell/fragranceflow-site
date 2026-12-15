@@ -759,6 +759,28 @@ async function tabReport(month) {
 }
 
 // the store's quiz link and QR code, always at the top of the store space (the merchant shares them)
+// un nom arabe doit donner un store_id lisible: sans translitteration le champ restait vide
+const AR_LAT = { "ا": "a", "أ": "a", "إ": "i", "آ": "a", "ب": "b", "ت": "t", "ث": "th", "ج": "j", "ح": "h",
+  "خ": "kh", "د": "d", "ذ": "dh", "ر": "r", "ز": "z", "س": "s", "ش": "ch", "ص": "s", "ض": "d", "ط": "t",
+  "ظ": "dh", "ع": "a", "غ": "gh", "ف": "f", "ق": "q", "ك": "k", "ل": "l", "م": "m", "ن": "n", "ه": "h",
+  "ة": "a", "ى": "a", "ء": "", "ؤ": "w", "ئ": "y", "پ": "p", "ڤ": "v", "گ": "g", "چ": "ch",
+  "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4", "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9" };
+function storeSlug(nom) {
+  const mots = String(nom || "").trim().split(/\s+/).map((brut) => {
+    const mot = /^ال./.test(brut) ? brut.slice(2) : brut;   // «ال» de definition, comme les enseignes la laissent tomber
+    let out = "";
+    for (let i = 0; i < mot.length; i++) {
+      const c = mot[i];
+      // و et ي sonnent comme une consonne en tete de mot, comme une voyelle ailleurs
+      if (c === "و") { out += i === 0 ? "w" : "ou"; continue; }
+      if (c === "ي") { out += i === 0 ? "y" : "i"; continue; }
+      out += AR_LAT[c] !== undefined ? AR_LAT[c] : c;
+    }
+    return out;
+  });
+  return mots.join("-").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+}
+
 const storeLink = (s) => location.origin + "/?store=" + encodeURIComponent(s.id);
 function linkCard(s) {
   const url = storeLink(s);
@@ -1711,7 +1733,7 @@ async function tabAccounts(mode) {
   };
   if (S.prefill && S.stores.some((x) => x.id === S.prefill)) { f.store.value = S.prefill; S.prefill = ""; setTimeout(() => f.email.focus(), 50); }
   f.store.addEventListener("change", toggle); f.email.addEventListener("input", toggle); toggle();
-  f.name.addEventListener("input", () => { if (!f.store_id.dataset.touched) f.store_id.value = f.name.value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40); });
+  f.name.addEventListener("input", () => { if (!f.store_id.dataset.touched) f.store_id.value = storeSlug(f.name.value); });
   f.store_id.addEventListener("input", () => { f.store_id.dataset.touched = "1"; });
   el.addEventListener("click", copyHandler);
   f.addEventListener("submit", async (e) => {
