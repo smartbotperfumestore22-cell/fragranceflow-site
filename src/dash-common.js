@@ -14,10 +14,20 @@ export const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 export const sorted = (obj) => Object.entries(obj || {}).sort((a, b) => b[1] - a[1]);
 export const dayLabel = (d) => { const [, m, dd] = d.split("-"); return Number(dd) + "/" + Number(m); };
 
+// En dessous de ce nombre de reponses, une barre ment: avec deux reponses elle affiche deux fois 50%
+// et remplit la ligne. On montre alors les nombres eux-memes, et ce qui manque pour que la part ait un sens.
+export const MIN_PART = 10;
+export const fewNote = (total, min = MIN_PART) =>
+  `<p class="d-few">الأرقام قليلة بعد: ${fmt(total)} ${total === 1 ? "جواب" : "أجوبة"}. النِّسَب تظهر بعد ${fmt(min)}.</p>`;
+
 export function bars(obj, labels, max = 6) {
   const list = sorted(obj).slice(0, max);
   if (!list.length) return '<p class="d-empty">لا توجد معلومات بعد.</p>';
-  const top = list[0][1] || 1, total = list.reduce((s, x) => s + x[1], 0);
+  const top = list[0][1] || 1, total = Object.values(obj || {}).reduce((s, v) => s + (Number(v) || 0), 0);
+  if (total < MIN_PART) {
+    return '<ul class="d-counts">' + list.map(([k, v]) =>
+      `<li><span>${esc(labels[k] || k)}</span><b>${fmt(v)}</b></li>`).join("") + "</ul>" + fewNote(total);
+  }
   return '<ul class="d-bars">' + list.map(([k, v]) =>
     `<li><span class="d-bar-name">${esc(labels[k] || k)}</span><span class="d-bar"><i style="width:${Math.max(4, (v / top) * 100)}%"></i></span><b>${pct(v, total)}%</b></li>`
   ).join("") + "</ul>";
@@ -41,11 +51,13 @@ export function line(days, a, b) {
   </svg>`;
 }
 
-// "↗ 12%" against the period just before (nothing when there is no earlier period to compare with)
+// "↗ 12%" against the period just before (nothing when there is no earlier period to compare with).
+// En dessous de 5, le pourcentage est du bruit: passer de 1 a 2 n'est pas "+100%".
 export function delta(now, before) {
-  if (before == null || !before) return "";
+  if (before == null || !before || before < 5) return "";
   const p = Math.round(((now - before) / before) * 100);
-  return `<em class="d-delta ${p >= 0 ? "is-up" : "is-down"}">${p >= 0 ? "↗" : "↘"} ${Math.abs(p)}%</em>`;
+  if (p === 0) return '<em class="d-delta is-flat">= 0%</em>';   // stable n'est ni une hausse ni une baisse
+  return `<em class="d-delta ${p > 0 ? "is-up" : "is-down"}">${p > 0 ? "↗" : "↘"} ${Math.abs(p)}%</em>`;
 }
 
 
@@ -53,6 +65,9 @@ export function delta(now, before) {
 export function genderSplit(obj) {
   const order = ["women", "men", "unisex"], vals = order.map((k) => Number((obj || {})[k]) || 0), total = vals.reduce((a, b) => a + b, 0);
   if (!total) return '<p class="d-empty">لا توجد معلومات بعد.</p>';
+  if (total < MIN_PART) {
+    return '<ul class="d-counts">' + order.map((k, i) => `<li><span>${GENDER[k]}</span><b>${fmt(vals[i])}</b></li>`).join("") + "</ul>" + fewNote(total);
+  }
   return `<div class="d-split" role="img" aria-label="${order.map((k, i) => `${GENDER[k]} ${pct(vals[i], total)}%`).join("، ")}">
     ${order.map((k, i) => (vals[i] ? `<i class="g-${k}" style="flex:${vals[i]}"></i>` : "")).join("")}</div>
     <ul class="d-split-legend">${order.map((k, i) => `<li><i class="g-${k}"></i><span>${GENDER[k]}</span><b>${pct(vals[i], total)}%</b><small>${fmt(vals[i])}</small></li>`).join("")}</ul>`;

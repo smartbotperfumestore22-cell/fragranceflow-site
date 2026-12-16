@@ -469,7 +469,10 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--v); outline
   --c-wa: #13804A; --c-wa-soft: #DFF3E7; --c-miss: #C2531A; --c-miss-soft: #FFE7D6;
   --c-perf: #C0306A; --c-perf-soft: #FFE1EC; --c-gold: #9A6B0E; --c-gold-soft: #FBEFD2;
   --r-card: 20px; --r-in: 12px;
-  --line-a: var(--c-visit); --line-b: #9DB8F2; --line-area: rgba(37, 96, 224, .10);
+  /* un seul accent pour les chiffres: le violet de la marque. Le vert dit «bien», le rouge «probleme»,
+     et rien d'autre ne prend de couleur: une couleur qui ne veut rien dire se lit comme du bruit. */
+  --data: var(--v); --data-soft: var(--v-soft); --data-2: #B9A3F0; --data-3: #DCD0F7;
+  --line-a: var(--data); --line-b: var(--data-2); --line-area: rgba(109, 63, 214, .10);
 }
 body { background: var(--bg); color: var(--ink); }
 .dh { border-bottom-color: var(--card-line); }
@@ -517,7 +520,7 @@ body { background: var(--bg); color: var(--ink); }
 .p-tile b { font-size: 1.8rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .p-tile > span:last-child { font-size: .82rem; color: var(--muted); }
 .p-tile-i { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex: none; }
-.p-tile.k-done .p-tile-i { background: var(--c-visit-soft); color: var(--c-visit); }
+.p-tile.k-done .p-tile-i { background: var(--data-soft); color: var(--data); }
 .p-tile.k-wa .p-tile-i { background: var(--c-wa-soft); color: var(--c-wa); }
 .p-week-foot { margin: -4px 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
 .p-miss-home { background: var(--c-miss-soft); border-color: transparent; flex-wrap: nowrap; align-items: flex-start; gap: 12px; }
@@ -543,14 +546,14 @@ body { background: var(--bg); color: var(--ink); }
 #tab .p-list { gap: 10px; }
 #tab .p-list .p-item { background: #FFF; border: 1px solid var(--card-line); border-radius: var(--r-card); padding: 12px; grid-template-columns: 56px minmax(0, 1fr) 130px auto 36px; }
 #tab .p-list .p-item.is-removed { grid-template-columns: 56px minmax(0, 1fr) auto auto; }
-#tab .p-list .p-item img, #tab .p-list .p-bottle { width: 56px; height: 64px; border-radius: 14px; background: var(--c-perf-soft); }
+#tab .p-list .p-item img, #tab .p-list .p-bottle { width: 56px; height: 64px; border-radius: 14px; background: var(--data-soft); }
 .p-bottle { position: relative; display: grid; place-items: center; }
-.p-bottle::before { content: ""; width: 22px; height: 34px; border-radius: 7px 7px 9px 9px; background: var(--c-perf); margin-top: 8px; }
-.p-bottle::after { content: ""; position: absolute; top: 12px; width: 12px; height: 7px; border-radius: 3px; background: var(--c-perf); }
-.p-bottle.b1 { background: var(--c-gold-soft) !important; } .p-bottle.b1::before, .p-bottle.b1::after { background: var(--c-gold); }
-.p-bottle.b2 { background: var(--v-soft) !important; } .p-bottle.b2::before, .p-bottle.b2::after { background: var(--plum); }
-.p-bottle.b3 { background: var(--c-visit-soft) !important; } .p-bottle.b3::before, .p-bottle.b3::after { background: var(--c-visit); }
-.p-bottle.b4 { background: var(--c-wa-soft) !important; } .p-bottle.b4::before, .p-bottle.b4::after { background: var(--c-wa); }
+.p-bottle::before { content: ""; width: 22px; height: 34px; border-radius: 7px 7px 9px 9px; background: var(--data-2); margin-top: 8px; }
+.p-bottle::after { content: ""; position: absolute; top: 12px; width: 12px; height: 7px; border-radius: 3px; background: var(--data-2); }
+.p-bottle.b1, .p-bottle.b2, .p-bottle.b3, .p-bottle.b4, .p-bottle.b5 { background: var(--data-soft) !important; }
+.p-bottle.b1::before, .p-bottle.b1::after, .p-bottle.b2::before, .p-bottle.b2::after,
+.p-bottle.b3::before, .p-bottle.b3::after, .p-bottle.b4::before, .p-bottle.b4::after,
+.p-bottle.b5::before, .p-bottle.b5::after { background: var(--data-2); }
 .p-item .p-name b { font-size: .98rem; }
 .p-item.is-noprice .p-price input { border-color: #EBCB85; background: var(--c-gold-soft); }
 .p-item.is-noprice .p-name small::after { content: " · بدون ثمن"; color: var(--c-gold); font-weight: 700; }
@@ -561,26 +564,23 @@ body { background: var(--bg); color: var(--ink); }
   #tab .p-list .p-item.is-removed { grid-template-columns: 56px minmax(0, 1fr) auto; }
 }
 
-/* numbers: each figure in its own colour */
+/* les chiffres: tous en encre. C'est la taille et la place qui disent lequel compte, pas la couleur. */
 .d-kpis .d-card { border-top: 0; }
-.d-kpis .k-visit b { color: var(--c-visit); }
-.d-kpis .k-done b { color: var(--c-done); }
-.d-kpis .k-wa b { color: var(--c-wa); }
-.d-kpis .k-share b { color: var(--c-perf); }
+.d-kpis .d-card b { color: var(--ink); }
 .d-kpis .d-card span { color: var(--muted); }
-.d-funnel .d-bar { height: 12px; border-radius: 999px; }
-.d-funnel .f-visit .d-bar { background: var(--c-visit-soft); } .d-funnel .f-visit .d-bar i { background: var(--c-visit); }
-.d-funnel .f-done .d-bar { background: var(--c-done-soft); } .d-funnel .f-done .d-bar i { background: var(--c-done); }
-.d-funnel .f-wa .d-bar { background: var(--c-wa-soft); } .d-funnel .f-wa .d-bar i { background: var(--c-wa); }
-.d-bars .d-bar i { background: var(--c-perf); }
-.d-bars .d-bar { background: var(--c-perf-soft); }
-.d-legend i { background: var(--c-visit); } .d-legend i.is-b { background: #9DB8F2; }
-.d-table .d-bar i { background: var(--c-perf); }
+/* l'entonnoir: une seule couleur, l'etape se lit a la longueur de la barre */
+.d-funnel .d-bar { height: 12px; border-radius: 999px; background: var(--data-soft); }
+.d-funnel .d-bar i { background: var(--data); }
+.d-funnel .f-done .d-bar i { background: var(--data-2); }
+.d-funnel .f-wa .d-bar i { background: var(--data-3); }
+.d-bars .d-bar { background: var(--data-soft); }
+.d-bars .d-bar i { background: var(--data); }
+.d-legend i { background: var(--data); } .d-legend i.is-b { background: var(--data-2); }
+.d-table .d-bar { background: var(--data-soft); }
+.d-table .d-bar i { background: var(--data); }
 .p-miss-n { color: var(--c-miss); }
 .p-miss-bits span { background: var(--c-miss-soft); }
 .p-miss-big b { color: var(--c-miss); }
-/* preference bars (families, impressions, sources) stay neutral: pink is for perfumes only */
-.d-bars .d-bar { background: #F3E8E2; } .d-bars .d-bar i { background: #7A6670; }
 @media (max-width: 420px) { .p-steps li { grid-template-columns: 30px minmax(0, 1fr) auto; } .p-steps li > :last-child { grid-column: auto; justify-self: end; } }
 @media (max-width: 640px) { .p-miss-home { flex-wrap: wrap; } .p-miss-home .d-btn { margin-inline-start: 48px; } }
 
@@ -642,3 +642,7 @@ body { background: var(--bg); color: var(--ink); }
   padding: 9px 14px; cursor: pointer; background: #fff; font-weight: 600; }
 .p-lang:has(input:checked) { border-color: var(--p-ink, #5b2a86); box-shadow: inset 0 0 0 1px var(--p-ink, #5b2a86); }
 .p-langs > .p-small { flex: 1 1 100%; margin: 0; }
+
+/* titre ou bouton avec icone: meme trait que la barre d'onglets, jamais un emoji */
+.p-ih { display: inline-flex; align-items: center; gap: 8px; }
+.p-ih svg { flex: none; opacity: .85; }

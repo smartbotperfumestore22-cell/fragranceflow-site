@@ -55,6 +55,7 @@ main[aria-busy="true"] { opacity: .55; }
 .d-seal img { width: 100%; height: 100%; object-fit: cover; }
 .d-delta { margin-inline-start: 8px; font-style: normal; font-size: .82rem; font-weight: 700; vertical-align: .3em; }
 .d-delta.is-up { color: #1F9D55; } .d-delta.is-down { color: #C2410C; }
+.d-delta.is-flat { color: var(--muted, #6C6072); }   /* stable: ni vert ni rouge */
 .d-insight { display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; background: linear-gradient(120deg, #F3EDFF, #EAE1FF); color: #2D2440; font-weight: 600; line-height: 1.7; }
 .d-insight span { color: var(--v); }
 .d-sub { color: var(--muted); font-size: .88rem; margin: -6px 0 12px; }
@@ -81,10 +82,20 @@ main > * { min-width: 0; }
 .d-sub { margin: -4px 0 12px; font-size: .8rem; color: var(--muted, #6C6072); }
 .d-split { display: flex; height: 18px; border-radius: 999px; overflow: hidden; gap: 2px; background: #EEE8F3; }
 .d-split i, .d-split-legend i { display: block; }
-.g-women { background: #B24C7E; } .g-men { background: #3E5C8A; } .g-unisex { background: #B08A3E; }
+/* une seule famille de teintes: ce sont trois parts du meme total, pas trois sujets differents */
+.g-women { background: var(--data, #6D3FD6); } .g-men { background: var(--data-2, #B9A3F0); } .g-unisex { background: var(--data-3, #DCD0F7); }
 .d-split-legend { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: .88rem; }
 .d-split-legend li { display: flex; align-items: center; gap: 8px; }
 .d-split-legend li i { width: 10px; height: 10px; border-radius: 3px; }
 .d-split-legend b { font-variant-numeric: tabular-nums; }
 .d-split-legend small { color: var(--muted, #6C6072); font-variant-numeric: tabular-nums; }
 .d-split-legend small::before { content: "("; } .d-split-legend small::after { content: ")"; }
+
+/* trop peu de reponses pour une part: les nombres eux-memes, sans barre qui donne le change */
+.d-counts { list-style: none; padding: 0; margin: 0; }
+.d-counts li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  padding: 9px 0; border-bottom: 1px solid var(--line, #EFE7F6); }
+.d-counts li:last-child { border-bottom: 0; }
+.d-counts b { font-variant-numeric: tabular-nums; font-weight: 800; }
+.d-few { margin: 10px 0 0; font-size: .82rem; color: var(--muted, #6C6072); }
+.d-funnel.is-few li { grid-template-columns: minmax(0, 1fr) auto; }

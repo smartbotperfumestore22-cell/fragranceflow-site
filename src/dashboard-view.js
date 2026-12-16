@@ -54,6 +54,8 @@ export function renderDashboard(root, d, opts = {}) {
   const funnel = [["فتحوا الكويز", exp], ["أكملوه", done], ["ضغطوا على الواتساب", waV]];
   const perf = d.perfumes || [];
   const topShown = Math.max(1, ...perf.map((p) => p.shown));
+  // avec des 1 partout, la barre remplit toutes les lignes et ne compare rien: on laisse le chiffre seul
+  const showBars = topShown >= 5;
   root.innerHTML = `
     <section class="d-head">
       <span class="d-seal" style="${d.store.color ? "background:" + esc(d.store.color) : ""}">${d.store.logo ? `<img src="${esc(d.store.logo)}" alt="">` : esc(initials)}</span>
@@ -67,11 +69,13 @@ export function renderDashboard(root, d, opts = {}) {
       <div class="d-card d-wide">
         <h2>التجارب يوم بيوم</h2>
         <p class="d-legend"><span><i class="is-a"></i>التجارب</span><span><i class="is-b"></i>المكملة</span></p>
-        ${line(d.days, d.series.experiences, d.series.completed)}
+        ${(d.series.experiences || []).reduce((a, b) => a + b, 0) >= 5
+          ? line(d.days, d.series.experiences, d.series.completed)
+          : '<p class="d-empty">المنحنى يظهر بعد 5 تجارب في هذه الفترة.</p>'}
       </div>
       <div class="d-card${SHOW_SOURCES ? "" : " d-wide"}">
         <h2>من التجربة إلى الواتساب</h2>
-        <ol class="d-funnel">${funnel.map(([l, v], i) => `<li class="f-${["visit", "done", "wa"][i]}"><span>${l}</span><span class="d-bar"><i style="width:${exp ? Math.max(3, (v / exp) * 100) : 0}%"></i></span><b>${fmt(v)}</b></li>`).join("")}</ol>
+        <ol class="d-funnel${exp >= 5 ? "" : " is-few"}">${funnel.map(([l, v], i) => `<li class="f-${["visit", "done", "wa"][i]}"><span>${l}</span>${exp >= 5 ? `<span class="d-bar"><i style="width:${Math.max(3, (v / exp) * 100)}%"></i></span>` : ""}<b>${fmt(v)}</b></li>`).join("")}</ol>
         ${t.near ? `<p class="d-note">${fmt(t.near)} مرة لم يجد الزبون عطراً يجمع كل ما طلبه، فاقترحنا عليه الأقرب.</p>` : ""}
       </div>
       ${SHOW_SOURCES ? `      <div class="d-card">
@@ -95,7 +99,7 @@ export function renderDashboard(root, d, opts = {}) {
         <h2>العطور الأكثر ظهوراً في النتائج</h2>
         ${perf.length ? `<table class="d-table"><thead><tr><th>العطر</th><th>ظهر في النتائج</th><th>واتساب</th></tr></thead><tbody>
           ${perf.map((p) => `<tr><td><b dir="ltr">${esc(p.name)}</b><small dir="ltr">${esc(p.brand)}</small></td>
-            <td><span class="d-bar"><i style="width:${Math.max(3, (p.shown / topShown) * 100)}%"></i></span>${fmt(p.shown)}</td><td>${fmt(p.whatsapp)}</td></tr>`).join("")}
+            <td>${showBars ? `<span class="d-bar"><i style="width:${Math.max(3, (p.shown / topShown) * 100)}%"></i></span>` : ""}${fmt(p.shown)}</td><td>${fmt(p.whatsapp)}</td></tr>`).join("")}
         </tbody></table>` : '<p class="d-empty">لا توجد معلومات بعد.</p>'}
       </div>
     </section>
