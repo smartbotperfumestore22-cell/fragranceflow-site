@@ -12,13 +12,17 @@ export function storeIdFromUrl() {
 
 // WhatsApp links get a ready message naming the perfume. Through a store link, the message speaks of
 // the store's own quiz (the visitor never left the store's experience).
-function withMessage(url, name, inStore) {
+function withMessage(url, name, inStore, fr) {
   if (!/^https:\/\/wa\.me\/\d+$/.test(url)) return url;
+  // le message part dans la langue du magasin: c'est son client qui l'envoie
   const text = inStore === "demo"
-    ? `السلام عليكم، جربت الديمو ديال RihaFlow وطلع ليا ${name}. بغيت نعرف أكثر على الخدمة للمتجر ديالي.`
+    ? (fr ? `Bonjour, j'ai essayé la démo de RihaFlow et j'ai obtenu ${name}. J'aimerais en savoir plus sur le service pour ma boutique.`
+          : `السلام عليكم، جربت الديمو ديال RihaFlow وطلع ليا ${name}. بغيت نعرف أكثر على الخدمة للمتجر ديالي.`)
     : inStore
-    ? `السلام عليكم، دوزت اختبار العطور ديالكم وطلع ليا ${name}. واش متوفر عندكم؟`
-    : `السلام عليكم، شفت ${name} ف RihaFlow. واش متوفر عندكم؟`;
+    ? (fr ? `Bonjour, j'ai fait votre test de parfums et j'ai obtenu ${name}. Est-il disponible chez vous ?`
+          : `السلام عليكم، دوزت اختبار العطور ديالكم وطلع ليا ${name}. واش متوفر عندكم؟`)
+    : (fr ? `Bonjour, j'ai vu ${name} sur RihaFlow. Est-il disponible chez vous ?`
+          : `السلام عليكم، شفت ${name} ف RihaFlow. واش متوفر عندكم؟`);
   return url + "?text=" + encodeURIComponent(text);
 }
 
@@ -52,8 +56,11 @@ export function offerTypePrices(offer) {
 export function applyStoreMode(db) {
   const id = storeIdFromUrl();
   const inStore = !!id && db.some((p) => (p.stores || []).some((s) => s.storeId === id));
+  // la langue du magasin, lue avant de fabriquer les liens: le message WhatsApp en depend
+  let storeFr = false;
+  if (id) for (const p of db) { const o = (p.stores || []).find((s) => s.storeId === id); if (o) { storeFr = o.storeLang === "fr"; break; } }
   const all = db.map((p) => (p.stores && p.stores.length
-    ? { ...p, stores: p.stores.map((s) => ({ ...s, url: withMessage(s.url, p.name, inStore && id === "demo" ? "demo" : inStore), whatsapp: s.whatsapp ? withMessage(s.whatsapp, p.name, inStore && id === "demo" ? "demo" : inStore) : "" })) }
+    ? { ...p, stores: p.stores.map((s) => ({ ...s, url: withMessage(s.url, p.name, inStore && id === "demo" ? "demo" : inStore, storeFr), whatsapp: s.whatsapp ? withMessage(s.whatsapp, p.name, inStore && id === "demo" ? "demo" : inStore, storeFr) : "" })) }
     : p));
   if (!id) return { db: all, store: null };
   const mine = [];
@@ -64,6 +71,7 @@ export function applyStoreMode(db) {
     store = store || { id, name: offer.name, city: offer.city, website: offer.storeWebsite || "", instagram: offer.storeInstagram || "",
       logo: offer.storeLogo || "", color: offer.storeColor || "",
       welcomeTitle: offer.storeWelcomeTitle || "", welcomeText: offer.storeWelcomeText || "", cover: offer.storeCover || "", theme: offer.storeTheme || "",
+      lang: offer.storeLang === "fr" ? "fr" : "ar",
       whatsapp: /^https:\/\/wa\.me\/\d+/.test(offer.whatsapp || "") ? offer.whatsapp.split("?")[0] : "" };
     // the store's own price and link; "where to buy" lists only this store
     // Rule: through a store link the budget uses THIS store's prices, by purchase type: the cheapest full bottle

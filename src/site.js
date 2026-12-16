@@ -6,6 +6,131 @@ import { FOOTER_LINKS } from './footer-links.js';
 export function startSite({ loadQuiz }) {
   var DB = (window.__ffDP__ || []).filter(function (p) { return p.active !== false; });
   var STORE = window.__FF_STORE__ || null; // set when the visit came through a store link (?store=…)
+  // la langue du magasin: ce que voient ses clients. La cle est la phrase arabe elle-meme,
+  // donc une phrase oubliee reste en arabe au lieu de disparaitre.
+  var FR = {
+    "زهري": "Floral",
+    "خشبي": "Boisé",
+    "منعش": "Frais",
+    "حمضي": "Hespéridé",
+    "بحري": "Aquatique",
+    "شرقي": "Oriental",
+    "عميق": "Intense",
+    "حلو": "Sucré",
+    "نظيف": "Propre",
+    "مسكي": "Musqué",
+    "فاكهي": "Fruité",
+    "رجالي": "Homme",
+    "نسائي": "Femme",
+    "للجميع": "Mixte",
+    "كل يوم": "Quotidien",
+    "سهرة": "Soirée",
+    "موعد": "Rendez-vous",
+    "سفر": "Voyage",
+    "كل وقت": "Tout moment",
+    "صيف": "Été",
+    "ربيع": "Printemps",
+    "خريف": "Automne",
+    "شتاء": "Hiver",
+    "كل الفصول": "Toutes saisons",
+    "، الصفحة الرئيسية": ", accueil",
+    "اكتشف عطرك ": "Trouvez votre parfum ",
+    "السلام عليكم، جيت من اختبار العطور ديالكم.": "Bonjour, je viens de votre test de parfums.",
+    "💬 واتساب ": "💬 WhatsApp ",
+    "الموقع": "Site web",
+    "بدعم من ": "Propulsé par ",
+    "العطور | ": "Parfums | ",
+    "اكتشف العطور | RihaFlow": "Découvrir les parfums | RihaFlow",
+    " · اكتشف عطرك": " · Trouvez votre parfum",
+    "QR الخاص بالمحل": "Le QR de la boutique",
+    "أضف ?store= مع store_id الخاص بالمحل في الرابط، مثلاً: ?store=parfumerie-x#qr": "Ajoutez ?store= avec le store_id de la boutique dans le lien, par exemple : ?store=parfumerie-x#qr",
+    "تحميل الصورة (PNG)": "Télécharger l'image (PNG)",
+    "نسخ الرابط": "Copier le lien",
+    "تم النسخ ✓": "Copié ✓",
+    "اختبار العطور مع ": "Le test parfum avec ",
+    "امسح الكود، وأجب عن بعض الأسئلة، واكتشف العطر الذي يناسبك من مجموعتنا": "Scannez le code, répondez à quelques questions et découvrez le parfum qui vous va dans notre collection",
+    "حطو ف الكونطوار، على الباكاج، ولا ف الستوري. كل سكان كيتسجل ف الإحصائيات ديال المحل (المصدر: qr).": "À poser sur le comptoir, sur l'emballage ou en story. Chaque scan est compté dans les statistiques de la boutique (source : qr).",
+    "3 عطور مختارة لك": "3 parfums choisis pour vous",
+    "حتى 3 عطور مختارة لك": "Jusqu'à 3 parfums choisis pour vous",
+    "من العطور المتوفرة عند ": "parmi les parfums disponibles chez ",
+    "بصمتك العطرية": "Votre empreinte olfactive",
+    "شخصيتك العطرية": "Votre personnalité olfactive",
+    "شنو غادي تحصل عليه؟ ✨": "Ce que vous obtenez ✨",
+    "أول رشة": "Première vaporisation",
+    "بعد دقائق": "Après quelques minutes",
+    "الأثر الأخير": "La trace finale",
+    "تخيّل الرائحة قبل ما تختار": "Imaginez l'odeur avant de choisir",
+    "أجب عن ": "Répondez à ",
+    " سؤال": " question",
+    " أسئلة": " questions",
+    " بسيطة": " simples",
+    "أسئلة بسيطة": "questions simples",
+    "، وخلي ": ", et laissez ",
+    " يكتشف لك العطور التي تشبه ذوقك.": " trouver les parfums qui vous ressemblent.",
+    "اكتشف بصمتك العطرية": "Découvrez votre empreinte olfactive",
+    "مع ": "avec ",
+    "الشخصية العطرية اللي كتشبه ليك.": "La personnalité olfactive qui vous ressemble.",
+    "أول رشة · بعد دقائق · الأثر الأخير.": "Première vaporisation · Après quelques minutes · La trace finale.",
+    "✨ اكتشف بصمتك": "✨ Découvrir mon empreinte",
+    "دقيقة واحدة تقريباً": "Environ une minute",
+    "اكتشف عطرك | ": "Trouvez votre parfum | ",
+    "اكتشف بصمتك العطرية | RihaFlow": "Votre empreinte olfactive | RihaFlow",
+    "جارٍ تجهيز الاختبار...": "Préparation du test…",
+    "العائلة": "Famille",
+    "المناسبة": "Occasion",
+    "الفصل": "Saison",
+    "الكل": "Tous",
+    "لها": "Femme",
+    "له": "Homme",
+    "أضف ": "Ajouter ",
+    " للمفضلة": " aux favoris",
+    "صورة توضيحية لقرعة عطر ": "Illustration du flacon de ",
+    "عرض العطر": "Voir le parfum",
+    "لا يوجد أي عطر بهذه التصفية. جرّب اختياراً آخر.": "Aucun parfum avec ces filtres. Essayez un autre choix.",
+    " عطر": " parfums",
+    "الأكثر بحثاً عند الزوار في آخر 30 يوماً": "Les plus recherchés par les visiteurs ces 30 derniers jours",
+    "دافئ": "Chaleureux",
+    "مائي": "Aquatique",
+    "لم نجد أي عطر بهذا الاسم.": "Aucun parfum à ce nom.",
+    "محل شريك": "Boutique partenaire",
+    "متوفر": "Disponible",
+    "ديكونط": "Décante",
+    "قنينة كاملة": "Flacon complet",
+    "💬 اطلب عبر واتساب": "💬 Commander sur WhatsApp",
+    "أين تجده؟": "Où le trouver ?",
+    "المسار": "Fil d'Ariane",
+    "الرئيسية": "Accueil",
+    "العطور": "Parfums",
+    "صورة توضيحية لقرعة عطر": "Illustration du flacon",
+    "صورة توضيحية": "Illustration",
+    "درهم تقريباً": "dirhams environ",
+    "المقدمة": "Tête",
+    "القلب": "Cœur",
+    "القاعدة": "Fond",
+    "مناسب: ": "Occasion : ",
+    "الفصل: ": "Saison : ",
+    "متوفر عند ": "Disponible chez ",
+    "المحل": "boutique",
+    "أين تجده: ": "Où le trouver : ",
+    "قريباً، رابط مباشر عند المحلات الشريكة.": "Bientôt, un lien direct chez les boutiques partenaires.",
+    "العودة إلى نتائجك": "Revenir à vos résultats",
+    "اكتشف عطرك": "Trouvez votre parfum",
+    "عرض كل العطور": "Voir tous les parfums",
+    "العودة إلى العطور": "Retour aux parfums",
+    "✨ الأكثر مطابقة لذوقك": "✨ Le plus proche de votre goût",
+    "اختيار قريب من ذوقك": "Un choix proche de votre goût",
+    "اختيار آخر قريب من ذوقك": "Un autre choix proche de votre goût",
+  "، ": ", ",
+  "تخطى للمحتوى": "Aller au contenu"
+  };
+  var LANG = (STORE && STORE.lang === 'fr') ? 'fr' : 'ar';
+  function T(s) { return LANG === 'fr' && FR[s] !== undefined ? FR[s] : s; }
+  if (LANG === 'fr') {
+    document.documentElement.lang = 'fr'; document.documentElement.dir = 'ltr';
+    // le lien d'accessibilite est dans index.html, pas ici
+    var sk = document.querySelector('a.skip'); if (sk) sk.textContent = T('تخطى للمحتوى');
+  }
+
   // embedded in the store's own website (portal → «زيد الكويز لموقعك»): ?store=<id>&embed=1 inside an iframe.
   // Only the store's quiz shows; the page tells the host its height and where to scroll. Nothing else changes.
   var EMBED = !!STORE && /[?&]embed=1(&|$)/.test(location.search);
@@ -34,10 +159,10 @@ export function startSite({ loadQuiz }) {
     return out;
   })();
 
-  var CHAR = { floral: 'زهري', woody: 'خشبي', fresh: 'منعش', citrus: 'حمضي', aquatic: 'بحري', oriental: 'شرقي', heavy: 'عميق', sweet: 'حلو', clean: 'نظيف', musky: 'مسكي', fruity: 'فاكهي' };
-  var GEN = { men: 'رجالي', women: 'نسائي', unisex: 'للجميع' };
-  var OCC = { daily: 'كل يوم', evening: 'سهرة', dates: 'موعد', travel: 'سفر', allday: 'كل وقت' };
-  var SEA = { summer: 'صيف', spring: 'ربيع', autumn: 'خريف', winter: 'شتاء', allseasons: 'كل الفصول' };
+  var CHAR = { floral: T('زهري'), woody: T('خشبي'), fresh: T('منعش'), citrus: T('حمضي'), aquatic: T('بحري'), oriental: T('شرقي'), heavy: T('عميق'), sweet: T('حلو'), clean: T('نظيف'), musky: T('مسكي'), fruity: T('فاكهي') };
+  var GEN = { men: T('رجالي'), women: T('نسائي'), unisex: T('للجميع') };
+  var OCC = { daily: T('كل يوم'), evening: T('سهرة'), dates: T('موعد'), travel: T('سفر'), allday: T('كل وقت') };
+  var SEA = { summer: T('صيف'), spring: T('ربيع'), autumn: T('خريف'), winter: T('شتاء'), allseasons: T('كل الفصول') };
   var BASE_TITLE = document.title;
   var PAGE = 8;
 
@@ -67,7 +192,7 @@ export function startSite({ loadQuiz }) {
   }
   function charLabel(c) { return CHAR[c] || c; }
   function byId(id) { for (var i = 0; i < DB.length; i++) if (String(DB[i].id) === id) return DB[i]; return null; }
-  function seasons(p) { return p.season.indexOf('allseasons') > -1 ? 'كل الفصول' : p.season.map(function (s) { return SEA[s] || s; }).join('، '); }
+  function seasons(p) { return p.season.indexOf('allseasons') > -1 ? T('كل الفصول') : p.season.map(function (s) { return SEA[s] || s; }).join(T('، ')); }
 
   /* ---------- store link (?store=…): the whole visit becomes the store's own experience ----------
      The store's name (and logo / colour when the Stores tab has them) replaces the RihaFlow lockup,
@@ -110,22 +235,22 @@ export function startSite({ loadQuiz }) {
     var logoBtn = document.getElementById('logo');
     if (logoBtn) {
       logoBtn.textContent = '';
-      logoBtn.setAttribute('aria-label', STORE.name + '، الصفحة الرئيسية');
+      logoBtn.setAttribute('aria-label', STORE.name + T('، الصفحة الرئيسية'));
       logoBtn.classList.add('store-lock');
       logoBtn.appendChild(storeSeal());
       logoBtn.appendChild(h('span', { class: 'store-lock-text' }, h('span', { class: 'store-lock-name', text: STORE.name }),
         STORE.city ? h('span', { class: 'store-lock-city', text: STORE.city }) : null));
     }
     var headCta = document.querySelector('.head-cta');
-    if (headCta) headCta.firstChild.textContent = 'اكتشف عطرك ';
+    if (headCta) headCta.firstChild.textContent = T('اكتشف عطرك ');
     // footer: one quiet line — the store's own contacts, and RihaFlow as a credit
     var footWrap = document.querySelector('footer.foot .wrap');
     if (footWrap) {
       var line = h('div', { class: 'store-foot' });
-      if (STORE.whatsapp) line.appendChild(h('a', { class: 'textlink', href: STORE.whatsapp + '?text=' + encodeURIComponent('السلام عليكم، جيت من اختبار العطور ديالكم.'), target: '_blank', rel: 'noopener', text: '💬 واتساب ' + STORE.name }));
+      if (STORE.whatsapp) line.appendChild(h('a', { class: 'textlink', href: STORE.whatsapp + '?text=' + encodeURIComponent(T('السلام عليكم، جيت من اختبار العطور ديالكم.')), target: '_blank', rel: 'noopener', text: T('💬 واتساب ') + STORE.name }));
       if (STORE.instagram) line.appendChild(h('a', { class: 'textlink', href: STORE.instagram, target: '_blank', rel: 'noopener', text: 'Instagram' }));
-      if (STORE.website) line.appendChild(h('a', { class: 'textlink', href: STORE.website, target: '_blank', rel: 'noopener', text: 'الموقع' }));
-      line.appendChild(h('p', { class: 'store-credit' }, 'بدعم من ', h('span', { class: 'latin', text: 'RihaFlow' })));
+      if (STORE.website) line.appendChild(h('a', { class: 'textlink', href: STORE.website, target: '_blank', rel: 'noopener', text: T('الموقع') }));
+      line.appendChild(h('p', { class: 'store-credit' }, T('بدعم من '), h('span', { class: 'latin', text: 'RihaFlow' })));
       footWrap.insertBefore(line, footWrap.firstChild);
     }
   }
@@ -219,7 +344,7 @@ export function startSite({ loadQuiz }) {
     if (STORE && hsh.indexOf('#f-') !== 0) { location.replace(location.pathname + location.search + '#quiz'); return; }
     // RihaFlow is for perfume stores now: outside a store link, the consumer pages lead to the stores homepage
     if (!STORE && (hsh === '#fragrances' || hsh === '#about')) { location.replace(location.pathname + location.search); return; }
-    if (hsh === '#fragrances') { show('catalog'); window.scrollTo(0, 0); document.title = STORE ? 'العطور | ' + STORE.name : 'اكتشف العطور | RihaFlow'; return; }
+    if (hsh === '#fragrances') { show('catalog'); window.scrollTo(0, 0); document.title = STORE ? T('العطور | ') + STORE.name : T('اكتشف العطور | RihaFlow'); return; }
     // through a store link, the pages for perfume shops and about RihaFlow are not part of the visit
     if (hsh === '#stores' && !STORE) { renderPartners(); return; }
     if (hsh === '#about' && !STORE) { show('about'); window.scrollTo(0, 0); document.title = 'About | RihaFlow'; return; }
@@ -227,7 +352,7 @@ export function startSite({ loadQuiz }) {
     if (window.FF_CLOSE) window.FF_CLOSE();
     quizOpen = false;
     if (!STORE) { renderPartners(); return; }
-    show('landing'); document.title = STORE.name + ' · اكتشف عطرك';
+    show('landing'); document.title = STORE.name + T(' · اكتشف عطرك');
   }
   window.addEventListener('hashchange', route);
   window.FF_ON_CLOSE = function () { goHome(); };
@@ -237,24 +362,24 @@ export function startSite({ loadQuiz }) {
     show('detail'); window.scrollTo(0, 0); stage.textContent = '';
     document.title = 'QR | RihaFlow';
     if (!STORE) {
-      stage.appendChild(h('section', { class: 'stage qr-page' }, h('h1', { text: 'QR الخاص بالمحل' }),
-        h('p', { text: 'أضف ?store= مع store_id الخاص بالمحل في الرابط، مثلاً: ?store=parfumerie-x#qr' })));
+      stage.appendChild(h('section', { class: 'stage qr-page' }, h('h1', { text: T('QR الخاص بالمحل') }),
+        h('p', { text: T('أضف ?store= مع store_id الخاص بالمحل في الرابط، مثلاً: ?store=parfumerie-x#qr') })));
       return;
     }
     var link = location.origin + location.pathname + '?store=' + encodeURIComponent(STORE.id) + '&source=qr#quiz';
     var canvas = h('canvas', { class: 'qr-canvas', 'aria-label': 'QR code: ' + link });
-    var dl = h('a', { class: 'btn', download: 'qr-' + STORE.id + '.png', href: '#', text: 'تحميل الصورة (PNG)' });
-    var copyBtn = h('button', { type: 'button', class: 'btn ghost', text: 'نسخ الرابط' });
+    var dl = h('a', { class: 'btn', download: 'qr-' + STORE.id + '.png', href: '#', text: T('تحميل الصورة (PNG)') });
+    var copyBtn = h('button', { type: 'button', class: 'btn ghost', text: T('نسخ الرابط') });
     copyBtn.addEventListener('click', function () {
-      (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { copyBtn.textContent = 'تم النسخ ✓'; }, function () { copyBtn.textContent = link; });
+      (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { copyBtn.textContent = T('تم النسخ ✓'); }, function () { copyBtn.textContent = link; });
     });
     stage.appendChild(h('section', { class: 'stage qr-page' },
-      h('h1', { text: 'اختبار العطور مع ' + STORE.name }),
-      h('p', { class: 'qr-sub', text: 'امسح الكود، وأجب عن بعض الأسئلة، واكتشف العطر الذي يناسبك من مجموعتنا' }),
+      h('h1', { text: T('اختبار العطور مع ') + STORE.name }),
+      h('p', { class: 'qr-sub', text: T('امسح الكود، وأجب عن بعض الأسئلة، واكتشف العطر الذي يناسبك من مجموعتنا') }),
       canvas,
       h('p', { class: 'qr-link latin', text: link }),
       h('div', { class: 'qr-actions' }, dl, copyBtn),
-      h('p', { class: 'qr-hint', text: 'حطو ف الكونطوار، على الباكاج، ولا ف الستوري. كل سكان كيتسجل ف الإحصائيات ديال المحل (المصدر: qr).' })));
+      h('p', { class: 'qr-hint', text: T('حطو ف الكونطوار، على الباكاج، ولا ف الستوري. كل سكان كيتسجل ف الإحصائيات ديال المحل (المصدر: qr).') })));
     import('qrcode').then(function (m) {
       var QR = m.default || m;
       QR.toCanvas(canvas, link, { width: 320, margin: 2, color: { dark: '#3B185B', light: '#FFFFFF' } }, function () {
@@ -283,19 +408,19 @@ export function startSite({ loadQuiz }) {
         chev: 'M14.5 6l-6 6 6 6'
       };
       var ic = function (k, cls) { return h('span', { class: cls || 'store-hero-ic' }, icon(I[k])); };
-      var three = STORE.count >= 10 ? '3 عطور مختارة لك' : 'حتى 3 عطور مختارة لك';
-      var fromStore = 'من العطور المتوفرة عند ' + STORE.name + '.';
+      var three = STORE.count >= 10 ? T('3 عطور مختارة لك') : T('حتى 3 عطور مختارة لك');
+      var fromStore = T('من العطور المتوفرة عند ') + STORE.name + '.';
       var get = function (k, t, sub) { return h('li', null, ic(k), h('span', { class: 'store-hero-get' }, h('b', { text: t }), h('small', { text: sub }))); };
       var img = function (src, cls) { return h('img', { src: src, alt: '', class: cls, loading: 'lazy', decoding: 'async', width: '120', height: '120' }); };
       var kit = '/images/themes/' + (THEMES[STORE.theme] ? STORE.theme : 'luxury') + '/';
       var note = function (n, t) { return h('figure', { class: 'shp-note' }, img(kit + 'note-' + n + '.webp'), h('figcaption', { text: t })); };
       var card = h('div', { class: 'shp-card' },
         ic('print', 'shp-seal'),
-        h('span', { class: 'shp-card-tx' }, h('b', { text: 'بصمتك العطرية' }), h('small', { text: 'شخصيتك العطرية' })));
+        h('span', { class: 'shp-card-tx' }, h('b', { text: T('بصمتك العطرية') }), h('small', { text: T('شخصيتك العطرية') })));
       if (theme.banner) card.style.setProperty('--shp-banner', 'url("' + theme.banner + '")');
       if (theme.cream) ['--shp-c1', '--shp-cm', '--shp-c2'].forEach(function (k, i) { card.style.setProperty(k, theme.cream[i]); });
       var preview = h('div', { class: 'store-hero-pv', 'aria-hidden': 'true' },
-        h('p', { class: 'shp-cap', text: 'شنو غادي تحصل عليه؟ ✨' }),
+        h('p', { class: 'shp-cap', text: T('شنو غادي تحصل عليه؟ ✨') }),
         card,
         h('div', { class: 'shp-box' },
           h('div', { class: 'shp-row' },
@@ -304,11 +429,11 @@ export function startSite({ loadQuiz }) {
           h('p', { class: 'shp-box-tx' }, h('b', { text: three }), h('small', { text: fromStore }))),
         h('div', { class: 'shp-box' },
           h('div', { class: 'shp-row' },
-            h('span', { class: 'shp-imgs' }, note(1, 'أول رشة'), note(2, 'بعد دقائق'), note(3, 'الأثر الأخير')),
+            h('span', { class: 'shp-imgs' }, note(1, T('أول رشة')), note(2, T('بعد دقائق')), note(3, T('الأثر الأخير'))),
             ic('waves', 'shp-ic')),
-          h('p', { class: 'shp-box-tx' }, h('b', { text: 'تخيّل الرائحة قبل ما تختار' }))));
+          h('p', { class: 'shp-box-tx' }, h('b', { text: T('تخيّل الرائحة قبل ما تختار') }))));
       // the real number of questions, once the quiz has counted them (it varies by store: sizes, budget)
-      var qText = function (n) { return 'أجب عن ' + (n ? n + (n > 10 ? ' سؤال' : ' أسئلة') + ' بسيطة' : 'أسئلة بسيطة') + '، وخلي ' + STORE.name + ' يكتشف لك العطور التي تشبه ذوقك.'; };
+      var qText = function (n) { return T('أجب عن ') + (n ? n + (n > 10 ? T(' سؤال') : T(' أسئلة')) + T(' بسيطة') : T('أسئلة بسيطة')) + T('، وخلي ') + STORE.name + T(' يكتشف لك العطور التي تشبه ذوقك.'); };
       var heroText = h('p', { class: 'store-hero-text', text: STORE.welcomeText || qText(window.__FF_QCOUNT__) });
       if (!STORE.welcomeText && !window.__FF_QCOUNT__) window.addEventListener('ff:qcount', function (e) { heroText.textContent = qText(e.detail); }, { once: true });
       var city = STORE.city ? STORE.city.charAt(0).toUpperCase() + STORE.city.slice(1) : '';
@@ -319,40 +444,40 @@ export function startSite({ loadQuiz }) {
             h('span', { class: 'store-hero-brand-tx' }, h('span', { class: 'store-hero-name', text: STORE.name }), city ? h('span', { class: 'store-hero-city latin', text: city }) : null)),
           h('div', { class: 'store-hero-copy' },
             STORE.welcomeTitle ? h('h1', { class: 'store-hero-title', id: 'store-hero-title', text: STORE.welcomeTitle })
-              : h('h1', { class: 'store-hero-title', id: 'store-hero-title' }, 'اكتشف بصمتك العطرية', h('span', { class: 'store-hero-with', text: 'مع ' + STORE.name })),
+              : h('h1', { class: 'store-hero-title', id: 'store-hero-title' }, T('اكتشف بصمتك العطرية'), h('span', { class: 'store-hero-with', text: T('مع ') + STORE.name })),
             heroText),
           preview,
           h('ul', { class: 'store-hero-gets' },
-            get('print', 'بصمتك العطرية', 'الشخصية العطرية اللي كتشبه ليك.'),
+            get('print', T('بصمتك العطرية'), T('الشخصية العطرية اللي كتشبه ليك.')),
             get('gift', three, fromStore),
-            get('waves', 'تخيّل الرائحة قبل ما تختار', 'أول رشة · بعد دقائق · الأثر الأخير.')),
+            get('waves', T('تخيّل الرائحة قبل ما تختار'), T('أول رشة · بعد دقائق · الأثر الأخير.'))),
           h('div', { class: 'store-hero-go' },
             h('button', { type: 'button', class: 'store-hero-cta', onclick: function () {
               var q = document.getElementById('ff-widget-root'); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            } }, h('span', { text: '✨ اكتشف بصمتك' }), ic('chev', 'store-hero-chev')),
-            h('p', { class: 'store-hero-time' }, ic('clock', 'store-hero-clock'), h('span', { text: 'دقيقة واحدة تقريباً' })))));
+            } }, h('span', { text: T('✨ اكتشف بصمتك') }), ic('chev', 'store-hero-chev')),
+            h('p', { class: 'store-hero-time' }, ic('clock', 'store-hero-clock'), h('span', { text: T('دقيقة واحدة تقريباً') })))));
       hero.style.setProperty('--store-cover', 'url("' + String(STORE.cover || theme.img).replace(/["\\]/g, '') + '")');
       root.parentNode.insertBefore(hero, root);
     }
-    document.title = STORE ? 'اكتشف عطرك | ' + STORE.name : 'اكتشف بصمتك العطرية | RihaFlow';
+    document.title = STORE ? T('اكتشف عطرك | ') + STORE.name : T('اكتشف بصمتك العطرية | RihaFlow');
     if (quizOpen) return;
     quizOpen = true;
     if (window.FF_OPEN) { window.FF_OPEN(); return; }
     var root = document.getElementById('ff-widget-root');
-    if (!root.firstChild) root.appendChild(h('p', { class: 'quiz-loading', text: 'جارٍ تجهيز الاختبار...' }));
+    if (!root.firstChild) root.appendChild(h('p', { class: 'quiz-loading', text: T('جارٍ تجهيز الاختبار...') }));
     loadQuiz().then(function () { if (location.hash === '#quiz') window.FF_OPEN(); });
   }
 
   /* ---------- fragrance browsing ---------- */
   var FACETS = {
-    family:   { label: 'العائلة', values: ['floral', 'woody', 'fresh', 'oriental', 'sweet', 'aquatic', 'fruity', 'musky', 'clean'], names: CHAR,
+    family:   { label: T('العائلة'), values: ['floral', 'woody', 'fresh', 'oriental', 'sweet', 'aquatic', 'fruity', 'musky', 'clean'], names: CHAR,
                 test: function (p, v) { return p.character.indexOf(v) > -1; } },
-    occasion: { label: 'المناسبة', values: ['daily', 'evening', 'dates', 'travel'], names: OCC,
+    occasion: { label: T('المناسبة'), values: ['daily', 'evening', 'dates', 'travel'], names: OCC,
                 test: function (p, v) { return p.occasion.indexOf(v) > -1; } },
-    season:   { label: 'الفصل', values: ['summer', 'spring', 'autumn', 'winter'], names: SEA,
+    season:   { label: T('الفصل'), values: ['summer', 'spring', 'autumn', 'winter'], names: SEA,
                 test: function (p, v) { return p.season.indexOf(v) > -1 || p.season.indexOf('allseasons') > -1; } }
   };
-  var GENDERS = [['all', 'الكل'], ['women', 'لها'], ['men', 'له'], ['unisex', 'للجميع']];
+  var GENDERS = [['all', T('الكل')], ['women', T('لها')], ['men', T('له')], ['unisex', T('للجميع')]];
   var state = { gender: 'all', tab: 'family', value: 'all', shown: PAGE };
   var grid = document.getElementById('grid'), more = document.getElementById('more'), countEl = document.getElementById('f-count');
 
@@ -372,7 +497,7 @@ export function startSite({ loadQuiz }) {
     });
     var vals = document.getElementById('f-values'); vals.textContent = '';
     vals.setAttribute('aria-label', FACETS[state.tab].label);
-    vals.appendChild(chip('الكل', state.value === 'all', function () { state.value = 'all'; state.shown = PAGE; drawFilters(); drawGrid(); }));
+    vals.appendChild(chip(T('الكل'), state.value === 'all', function () { state.value = 'all'; state.shown = PAGE; drawFilters(); drawGrid(); }));
     FACETS[state.tab].values.forEach(function (v) {
       vals.appendChild(chip(FACETS[state.tab].names[v], state.value === v, function () { state.value = v; state.shown = PAGE; drawFilters(); drawGrid(); }));
     });
@@ -385,7 +510,7 @@ export function startSite({ loadQuiz }) {
   }
   var HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
   function card(p) {
-    var heart = h('button', { type: 'button', class: 'heart', 'aria-pressed': 'false', 'aria-label': 'أضف ' + p.name + ' للمفضلة' });
+    var heart = h('button', { type: 'button', class: 'heart', 'aria-pressed': 'false', 'aria-label': T('أضف ') + p.name + T(' للمفضلة') });
     heart.innerHTML = HEART;
     heart.addEventListener('click', function () { heart.setAttribute('aria-pressed', String(heart.getAttribute('aria-pressed') !== 'true')); });
     var tags = h('div', { class: 'tags' });
@@ -394,21 +519,21 @@ export function startSite({ loadQuiz }) {
     var fam = p.character.slice(0, 2).map(charLabel).join(' · ');
     return h('article', { class: 'pc' },
       h('div', { class: 'ph' },
-        h('img', { src: p.image, alt: 'صورة توضيحية لقرعة عطر ' + fam, loading: 'lazy', decoding: 'async', width: '172', height: '119' }),
+        h('img', { src: p.image, alt: T('صورة توضيحية لقرعة عطر ') + fam, loading: 'lazy', decoding: 'async', width: '172', height: '119' }),
         h('span', { class: 'badge', text: GEN[p.gender[0]] }), heart),
       h('div', { class: 'in' },
         h('p', { class: 'br latin', text: p.brand }),
         h('h3', { class: 'latin', text: p.name }),
         h('p', { class: 'fam', text: fam }),
         tags,
-        h('a', { class: 'btn ghost sm', href: '#f-' + encodeURIComponent(p.id) }, 'عرض العطر')));
+        h('a', { class: 'btn ghost sm', href: '#f-' + encodeURIComponent(p.id) }, T('عرض العطر'))));
   }
   function drawGrid() {
     var list = BROWSE.filter(matches);
     grid.textContent = '';
-    if (!list.length) grid.appendChild(h('p', { class: 'empty', text: 'لا يوجد أي عطر بهذه التصفية. جرّب اختياراً آخر.' }));
+    if (!list.length) grid.appendChild(h('p', { class: 'empty', text: T('لا يوجد أي عطر بهذه التصفية. جرّب اختياراً آخر.') }));
     list.slice(0, state.shown).forEach(function (p) { grid.appendChild(card(p)); });
-    countEl.textContent = list.length + ' عطر';
+    countEl.textContent = list.length + T(' عطر');
     more.hidden = list.length <= state.shown;
   }
   more.addEventListener('click', function () { state.shown += PAGE; drawGrid(); });
@@ -420,7 +545,7 @@ export function startSite({ loadQuiz }) {
   function featCard(p) {
     var fam = p.character.slice(0, 2).map(charLabel).join(' · ');
     return h('li', {}, h('a', { class: 'fcard', href: '#f-' + encodeURIComponent(p.id) },
-      h('span', { class: 'fcard-ph' }, h('img', { src: p.image, alt: 'صورة توضيحية لقرعة عطر ' + fam, loading: 'lazy', decoding: 'async', width: '172', height: '119' })),
+      h('span', { class: 'fcard-ph' }, h('img', { src: p.image, alt: T('صورة توضيحية لقرعة عطر ') + fam, loading: 'lazy', decoding: 'async', width: '172', height: '119' })),
       h('span', { class: 'fcard-br latin', text: p.brand }),
       h('span', { class: 'fcard-name latin', text: p.name }),
       fam ? h('span', { class: 'fcard-fam', text: fam }) : null));
@@ -431,7 +556,7 @@ export function startSite({ loadQuiz }) {
     if (ranked.length >= 4) {
       // real visitor activity: say so; full rows only (3 or 6), never padded with unvisited perfumes
       pick = ranked.slice(0, ranked.length >= 6 ? 6 : 3);
-      document.getElementById('pop-note').textContent = 'الأكثر بحثاً عند الزوار في آخر 30 يوماً';
+      document.getElementById('pop-note').textContent = T('الأكثر بحثاً عند الزوار في آخر 30 يوماً');
     } else {
       pick = DB.filter(function (p) { return p.topSeller; });
       POPULAR.forEach(function (n) { var p = DB.filter(function (x) { return x.name === n; })[0]; if (p && pick.indexOf(p) < 0) pick.push(p); });
@@ -446,25 +571,25 @@ export function startSite({ loadQuiz }) {
     var I = function (d) { return '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
     // family value (as in the data) · Arabic name · Latin name · drawing
     var FAMS = [
-      ['floral', 'زهري', 'Floral', I('<circle cx="16" cy="16" r="2.6"/><path d="M16 13.4c-3-4.3-1-8.4 0-9.4 1 1 3 5.1 0 9.4zM16 18.6c3 4.3 1 8.4 0 9.4-1-1-3-5.1 0-9.4zM13.4 16c-4.3 3-8.4 1-9.4 0 1-1 5.1-3 9.4 0zM18.6 16c4.3-3 8.4-1 9.4 0-1 1-5.1 3-9.4 0z"/>')],
-      ['fresh', 'منعش', 'Fresh', I('<circle cx="16" cy="16" r="10"/><circle cx="16" cy="16" r="7.4"/><path d="M16 8.6v14.8M8.6 16h14.8M10.8 10.8l10.4 10.4M21.2 10.8 10.8 21.2"/>')],
-      ['fruity', 'فاكهي', 'Fruity', I('<path d="M16 9c-6-3-11 1-11 8s5 11 11 11 11-4 11-11-5-11-11-8z"/><path d="M16 9c0-3 1-5 3-6M16 9c-2-3-6-3-7-2"/>')],
-      ['woody', 'خشبي', 'Woody', I('<path d="M6 25 26 7"/><path d="M11 20c-4-1-6-4-6-7 3 0 6 2 6 7zM17 14c-1-4 0-7 3-9 1 3 0 7-3 9zM14 17c4 1 7 0 9-3-3-1-7 0-9 3z"/>')],
-      ['oriental', 'شرقي', 'Oriental', I('<path d="M16 4l2.6 7.4L26 14l-7.4 2.6L16 24l-2.6-7.4L6 14l7.4-2.6z"/><path d="M25 22l.9 2.1L28 25l-2.1.9L25 28l-.9-2.1L22 25l2.1-.9z"/>')],
-      ['clean', 'نظيف', 'Clean', I('<circle cx="13" cy="17" r="7"/><circle cx="22.5" cy="10" r="3.5"/><circle cx="23" cy="22" r="2.2"/><path d="M10 14.5a3.5 3.5 0 0 1 3-1.6"/>')],
-      ['sweet', 'دافئ', 'Warm', I('<path d="M21 6.5A10 10 0 1 0 25.5 21 8 8 0 0 1 21 6.5z"/>')],
-      ['aquatic', 'مائي', 'Aquatic', I('<path d="M16 4c4.5 5.5 7 9.6 7 13.2a7 7 0 0 1-14 0C9 13.6 11.5 9.5 16 4z"/><path d="M12.5 18.5a3.6 3.6 0 0 0 3.5 3.3"/>')]
+      ['floral', T('زهري'), 'Floral', I('<circle cx="16" cy="16" r="2.6"/><path d="M16 13.4c-3-4.3-1-8.4 0-9.4 1 1 3 5.1 0 9.4zM16 18.6c3 4.3 1 8.4 0 9.4-1-1-3-5.1 0-9.4zM13.4 16c-4.3 3-8.4 1-9.4 0 1-1 5.1-3 9.4 0zM18.6 16c4.3-3 8.4-1 9.4 0-1 1-5.1 3-9.4 0z"/>')],
+      ['fresh', T('منعش'), 'Fresh', I('<circle cx="16" cy="16" r="10"/><circle cx="16" cy="16" r="7.4"/><path d="M16 8.6v14.8M8.6 16h14.8M10.8 10.8l10.4 10.4M21.2 10.8 10.8 21.2"/>')],
+      ['fruity', T('فاكهي'), 'Fruity', I('<path d="M16 9c-6-3-11 1-11 8s5 11 11 11 11-4 11-11-5-11-11-8z"/><path d="M16 9c0-3 1-5 3-6M16 9c-2-3-6-3-7-2"/>')],
+      ['woody', T('خشبي'), 'Woody', I('<path d="M6 25 26 7"/><path d="M11 20c-4-1-6-4-6-7 3 0 6 2 6 7zM17 14c-1-4 0-7 3-9 1 3 0 7-3 9zM14 17c4 1 7 0 9-3-3-1-7 0-9 3z"/>')],
+      ['oriental', T('شرقي'), 'Oriental', I('<path d="M16 4l2.6 7.4L26 14l-7.4 2.6L16 24l-2.6-7.4L6 14l7.4-2.6z"/><path d="M25 22l.9 2.1L28 25l-2.1.9L25 28l-.9-2.1L22 25l2.1-.9z"/>')],
+      ['clean', T('نظيف'), 'Clean', I('<circle cx="13" cy="17" r="7"/><circle cx="22.5" cy="10" r="3.5"/><circle cx="23" cy="22" r="2.2"/><path d="M10 14.5a3.5 3.5 0 0 1 3-1.6"/>')],
+      ['sweet', T('دافئ'), 'Warm', I('<path d="M21 6.5A10 10 0 1 0 25.5 21 8 8 0 0 1 21 6.5z"/>')],
+      ['aquatic', T('مائي'), 'Aquatic', I('<path d="M16 4c4.5 5.5 7 9.6 7 13.2a7 7 0 0 1-14 0C9 13.6 11.5 9.5 16 4z"/><path d="M12.5 18.5a3.6 3.6 0 0 0 3.5 3.3"/>')]
     ];
     var box = document.getElementById('explore-cards');
     FAMS.forEach(function (f) {
       var n = DB.filter(function (p) { return FACETS.family.test(p, f[0]); }).length;
       if (!n) return; // never offer a family without fragrances
       var icon = h('span', { class: 'dcat-ic' }); icon.innerHTML = f[3];
-      box.appendChild(h('li', {}, h('button', { type: 'button', class: 'dcat dcat-' + f[0], 'data-cat': 'family:' + f[0], 'aria-label': f[1] + '، ' + n + ' عطر' },
+      box.appendChild(h('li', {}, h('button', { type: 'button', class: 'dcat dcat-' + f[0], 'data-cat': 'family:' + f[0], 'aria-label': f[1] + T('، ') + n + T(' عطر') },
         icon,
         h('span', { class: 'dcat-name', text: f[1] }),
         h('span', { class: 'dcat-latin latin', text: f[2] }),
-        h('span', { class: 'dcat-count', text: n + ' عطر' }))));
+        h('span', { class: 'dcat-count', text: n + T(' عطر') }))));
     });
   })();
 
@@ -504,7 +629,7 @@ export function startSite({ loadQuiz }) {
     var t = q.value.trim().toLowerCase(); drop.textContent = '';
     if (!t) { drop.hidden = true; return; }
     var m = DB.filter(function (p) { return (p.name + ' ' + p.brand).toLowerCase().indexOf(t) > -1; }).slice(0, 6);
-    if (!m.length) drop.appendChild(h('p', { text: 'لم نجد أي عطر بهذا الاسم.' }));
+    if (!m.length) drop.appendChild(h('p', { text: T('لم نجد أي عطر بهذا الاسم.') }));
     m.forEach(function (p) {
       drop.appendChild(h('button', { type: 'button', onclick: function () {
           if (window.track) window.track('search_pick', { perfume: p.name, pid: p.id });
@@ -522,7 +647,7 @@ export function startSite({ loadQuiz }) {
   function storeOffers(p) {
     return (p.stores || []).map(function (s) {
       var wa = /^https:\/\/wa\.me\//.test(s.url || '');
-      return { id: s.storeId || '', name: s.name || 'محل شريك', city: s.city || '', price: s.price || 0, size: s.size || '', formats: s.formats || [],
+      return { id: s.storeId || '', name: s.name || T('محل شريك'), city: s.city || '', price: s.price || 0, size: s.size || '', formats: s.formats || [],
         page: s.page !== undefined ? s.page : (wa ? '' : s.url || ''), whatsapp: s.whatsapp !== undefined ? s.whatsapp : (wa ? s.url : '') };
     }).filter(function (s) { return s.page || s.whatsapp; });
   }
@@ -536,14 +661,14 @@ export function startSite({ loadQuiz }) {
       ul.appendChild(h('li', { class: 'dstore' },
         h('div', { class: 'dstore-id' }, name, s.city ? h('span', { class: 'dstore-city', text: s.city }) : null),
         // what this store has: full bottle and/or decant (Offers → size_type); prices are not shown
-        s.formats.length ? h.apply(null, ['p', { class: 'dstore-formats', 'aria-label': 'متوفر' }].concat(s.formats.map(function (f) {
-          return h('span', { class: 'dstore-fmt dstore-fmt-' + f, text: f === 'decant' ? 'ديكونط' : 'قنينة كاملة' });
+        s.formats.length ? h.apply(null, ['p', { class: 'dstore-formats', 'aria-label': T('متوفر') }].concat(s.formats.map(function (f) {
+          return h('span', { class: 'dstore-fmt dstore-fmt-' + f, text: f === 'decant' ? T('ديكونط') : T('قنينة كاملة') });
         }))) : null,
         s.whatsapp ? h('a', { class: 'btn ghost dstore-wa', href: s.whatsapp, target: '_blank', rel: 'noopener',
-          onclick: function () { if (window.track) window.track('whatsapp_click', data); } }, '💬 اطلب عبر واتساب') : null));
+          onclick: function () { if (window.track) window.track('whatsapp_click', data); } }, T('💬 اطلب عبر واتساب')) : null));
     });
     return h('section', { class: 'dstores', 'aria-labelledby': 'dstores-title' },
-      h('h2', { id: 'dstores-title', text: 'أين تجده؟' }), ul);
+      h('h2', { id: 'dstores-title', text: T('أين تجده؟') }), ul);
   }
   function renderPerfume(p) {
     if (window.track) window.track('perfume_view', { perfume: p.name, pid: p.id });
@@ -552,35 +677,35 @@ export function startSite({ loadQuiz }) {
     stage.textContent = '';
     var tags = h('div', { class: 'tags' }, h('span', { class: 'tag', text: GEN[p.gender[0]] }));
     p.character.forEach(function (c) { tags.appendChild(h('span', { class: 'tag', text: charLabel(c) })); });
-    var occ = p.occasion.map(function (o) { return OCC[o] || o; }).join('، ');
+    var occ = p.occasion.map(function (o) { return OCC[o] || o; }).join(T('، '));
     var offers = storeOffers(p);
     stage.appendChild(h('section', { class: 'stage' },
-      STORE ? null : h('nav', { class: 'crumbs', 'aria-label': 'المسار' }, h('button', { type: 'button', class: 'textlink', onclick: function () { goHome(); } }, 'الرئيسية'), '/',
-        h('a', { class: 'textlink', href: '#fragrances' }, 'العطور')),
+      STORE ? null : h('nav', { class: 'crumbs', 'aria-label': T('المسار') }, h('button', { type: 'button', class: 'textlink', onclick: function () { goHome(); } }, T('الرئيسية')), '/',
+        h('a', { class: 'textlink', href: '#fragrances' }, T('العطور'))),
       h('article', { class: 'rc' },
-        h('div', { class: 'ph' }, h('img', { src: p.image, alt: 'صورة توضيحية لقرعة عطر', width: '172', height: '119' }), h('small', { text: 'صورة توضيحية' })),
+        h('div', { class: 'ph' }, h('img', { src: p.image, alt: T('صورة توضيحية لقرعة عطر'), width: '172', height: '119' }), h('small', { text: T('صورة توضيحية') })),
         h('div', { class: 'in' },
           h('div', { class: 'rc-head' },
             h('div', { style: 'min-width:0' }, h('h1', { class: 'latin', text: p.name }), h('p', { class: 'br latin', text: p.brand + ' · ' + p.concentration + ' · ' + p.size })),
-            offers.length || !p.price ? null : h('div', { class: 'price' }, h('b', { text: String(p.price) }), h('span', { text: 'درهم تقريباً' }))),
+            offers.length || !p.price ? null : h('div', { class: 'price' }, h('b', { text: String(p.price) }), h('span', { text: T('درهم تقريباً') }))),
           tags,
-          h('div', { class: 'layers' }, layer('المقدمة', p.notes.top), layer('القلب', p.notes.middle), layer('القاعدة', p.notes.base)),
-          h('p', { class: 'shop' }, h('b', { text: 'مناسب: ' }), occ + '. ', h('b', { text: 'الفصل: ' }), seasons(p) + '.'),
+          h('div', { class: 'layers' }, layer(T('المقدمة'), p.notes.top), layer(T('القلب'), p.notes.middle), layer(T('القاعدة'), p.notes.base)),
+          h('p', { class: 'shop' }, h('b', { text: T('مناسب: ') }), occ + '. ', h('b', { text: T('الفصل: ') }), seasons(p) + '.'),
           offers.length ? null
-            : p.url ? h('a', { class: 'btn', href: p.url, target: '_blank', rel: 'noopener', style: 'align-self:flex-start' }, 'متوفر عند ' + (p.store || 'المحل'))
-            : h('p', { class: 'shop' }, h('b', { text: 'أين تجده: ' }), 'قريباً، رابط مباشر عند المحلات الشريكة.'))),
+            : p.url ? h('a', { class: 'btn', href: p.url, target: '_blank', rel: 'noopener', style: 'align-self:flex-start' }, T('متوفر عند ') + (p.store || T('المحل')))
+            : h('p', { class: 'shop' }, h('b', { text: T('أين تجده: ') }), T('قريباً، رابط مباشر عند المحلات الشريكة.')))),
       offers.length ? storesBlock(p, offers) : null,
       STORE
         // store link: the only way is back to the store's quiz / results
-        ? h('div', { class: 'actions' }, h('a', { class: 'btn', href: '#quiz' }, h('span', { class: 'back-arrow', 'aria-hidden': 'true', text: '→' }), hasResults() ? 'العودة إلى نتائجك' : 'اكتشف عطرك'))
+        ? h('div', { class: 'actions' }, h('a', { class: 'btn', href: '#quiz' }, h('span', { class: 'back-arrow', 'aria-hidden': 'true', text: '→' }), hasResults() ? T('العودة إلى نتائجك') : T('اكتشف عطرك')))
       : hasResults()
         // came from the quiz results: the way back to the other suggestions comes first
         ? h('div', { class: 'actions' },
-            h('a', { class: 'btn', href: '#quiz' }, h('span', { class: 'back-arrow', 'aria-hidden': 'true', text: '→' }), 'العودة إلى نتائجك'),
-            h('a', { class: 'textlink', href: '#fragrances' }, 'عرض كل العطور'))
+            h('a', { class: 'btn', href: '#quiz' }, h('span', { class: 'back-arrow', 'aria-hidden': 'true', text: '→' }), T('العودة إلى نتائجك')),
+            h('a', { class: 'textlink', href: '#fragrances' }, T('عرض كل العطور')))
         : h('div', { class: 'actions' },
-            h('a', { class: 'btn', href: '#quiz' }, 'اكتشف بصمتك العطرية'),
-            h('a', { class: 'textlink', href: '#fragrances' }, 'العودة إلى العطور'))));
+            h('a', { class: 'btn', href: '#quiz' }, T('اكتشف بصمتك العطرية')),
+            h('a', { class: 'textlink', href: '#fragrances' }, T('العودة إلى العطور')))));
   }
 
   /* ---------- homepage: «بصمتك العطرية» example, computed by the quiz's own engine and persona code ---------- */
@@ -613,7 +738,7 @@ export function startSite({ loadQuiz }) {
         h('a', { href: '#f-' + encodeURIComponent(p.id) },
           ring,
           h('img', { src: p.image, alt: '', loading: 'lazy', decoding: 'async', width: '172', height: '119' }),
-          h('span', { class: 'sig3-rank', text: ['✨ الأكثر مطابقة لذوقك', 'اختيار قريب من ذوقك', 'اختيار آخر قريب من ذوقك'][i] || '#' + (i + 1) }),
+          h('span', { class: 'sig3-rank', text: [T('✨ الأكثر مطابقة لذوقك'), T('اختيار قريب من ذوقك'), T('اختيار آخر قريب من ذوقك')][i] || '#' + (i + 1) }),
           h('span', { class: 'sig3-pname latin', text: p.name }),
           h('span', { class: 'sig3-brand latin', text: p.brand }))));
     });

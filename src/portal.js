@@ -1466,6 +1466,10 @@ function tabSettings() {
         `<label class="p-theme"><input type="radio" name="theme" value="${k}"${(s.theme || "luxury") === k ? " checked" : ""}>
           <img src="/images/themes/${k}-thumb.webp" alt="" width="320" height="180" loading="lazy"><span><b>${l}</b><small>${d}</small></span></label>`).join("")}
       <p class="p-small">لونك وصورة الغلاف (إذا رفعتها) لهما الأولوية على القالب.</p></fieldset>
+    <fieldset class="p-langs"><legend>لغة الصفحة والكويز</legend>
+      ${[["ar", "العربية"], ["fr", "Français"]].map(([k, l]) =>
+        `<label class="p-lang"><input type="radio" name="lang" value="${k}"${(s.lang || "ar") === k ? " checked" : ""}><span>${l}</span></label>`).join("")}
+      <p class="p-small">هذه لغة ما يراه زبناؤك: الصفحة قبل الكويز، والكويز، ورسالة الواتساب. يبقى بإمكانهم تغييرها بأنفسهم. أما فضاء التاجر فيبقى بالعربية.</p></fieldset>
     <div class="p-media">
       <div class="p-pic"><span class="p-pic-box p-pic-logo">${s.logo_url ? `<img src="${esc(s.logo_url)}" alt="اللوگو">` : esc((s.name || "?").slice(0, 2).toUpperCase())}</span>
         <div><b>اللوگو</b><small>مربع، PNG أو JPG</small>
@@ -1534,7 +1538,8 @@ function tabSettings() {
     if (/^0[5-7]\d{8}$/.test(w)) w = "212" + w.slice(1);
     const row = { whatsapp: w, city: f.city.value.trim(), instagram: f.instagram.value.trim(), website: f.website.value.trim(),
       color: noColor ? "" : f.color.value.toLowerCase(), welcome_title: f.welcome_title.value.trim(), welcome_text: f.welcome_text.value.trim(),
-      theme: (f.querySelector("input[name=theme]:checked") || {}).value || "luxury" };
+      theme: (f.querySelector("input[name=theme]:checked") || {}).value || "luxury",
+      lang: (f.querySelector("input[name=lang]:checked") || {}).value === "fr" ? "fr" : "ar" };
     if (w && !/^\d{11,15}$/.test(w)) return toast("رقم الواتساب غير صحيح. مثال: 0612345678", true);
     for (const k of ["instagram", "website"]) if (!https(row[k])) return toast("يجب أن تبدأ الروابط بـ https://", true);
     const b = f.querySelector("[type=submit]"); b.disabled = true;

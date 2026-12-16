@@ -634,3 +634,11 @@ body { background: var(--bg); color: var(--ink); }
 .p-sfun-list small { font-size: .78rem; color: var(--muted); }
 .p-sfun-list li.is-worst small { color: var(--c-miss); font-weight: 700; }
 .p-sfun-list li.is-worst .p-sfun-bar i { background: var(--c-miss); }
+
+/* la langue des pages vues par les clients du magasin */
+.p-langs { border: 0; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.p-langs legend { font-size: .86rem; font-weight: 700; margin-bottom: 8px; padding: 0; }
+.p-lang { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--p-line, #e6e1ea); border-radius: 10px;
+  padding: 9px 14px; cursor: pointer; background: #fff; font-weight: 600; }
+.p-lang:has(input:checked) { border-color: var(--p-ink, #5b2a86); box-shadow: inset 0 0 0 1px var(--p-ink, #5b2a86); }
+.p-langs > .p-small { flex: 1 1 100%; margin: 0; }

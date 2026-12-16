@@ -1764,3 +1764,7 @@ body.on-b2b .head-login svg { width: 18px; height: 18px; flex: none; }
 .ff-embed .quizpage { min-height: 0; padding-block: 0 16px; }
 .ff-embed #quizpage .store-hero { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* magasin en francais: la page passe en LTR, les fleches dessinees pour le RTL se retournent */
+[dir="ltr"] .back-arrow { display: inline-block; transform: scaleX(-1); }
+[dir="ltr"] #quizpage .store-hero-chev { transform: translateY(-50%) scaleX(-1); }
