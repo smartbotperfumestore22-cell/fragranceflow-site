@@ -69,5 +69,7 @@ export const catalogReady = loadCatalog().then((SHEET) => {
     window.__FF_CONFIG__.HAS_BUDGET_QUESTION = store.askBudget;
     // the store chooses the language its own customers meet; they can still switch it themselves
     if (store.lang === "fr") window.__FF_CONFIG__.DEFAULT_LANGUAGE = "fr";
+    // un magasin d'un seul rayon: la question «pour qui ?» n'a personne a departager
+    window.__FF_CONFIG__.STORE_SELLS = store.sells || "all";
   }
 });

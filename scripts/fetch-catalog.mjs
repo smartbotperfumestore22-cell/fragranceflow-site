@@ -64,7 +64,8 @@ function build(data) {
       logo: link(s.logo_url || s.logo), color,
       welcomeTitle: str(s.welcome_title).slice(0, 80), welcomeText: str(s.welcome_text).slice(0, 300), cover: link(s.cover_url),
       theme: /^(luxury|oriental|modern|natural)$/.test(str(s.theme)) ? str(s.theme) : "",
-      lang: str(s.lang) === "fr" ? "fr" : "ar" };
+      lang: str(s.lang) === "fr" ? "fr" : "ar",
+      sells: ["men", "women"].includes(str(s.sells)) ? str(s.sells) : "all" };
   }
   const offers = {};
   for (const o of data.offers || []) {
@@ -96,7 +97,7 @@ function build(data) {
       // the store's own details, for the store link (header, footer)
       storeWebsite: st.website, storeInstagram: st.instagram, storeLogo: st.logo, storeColor: st.color,
       storeWelcomeTitle: st.welcomeTitle, storeWelcomeText: st.welcomeText, storeCover: st.cover, storeTheme: st.theme,
-      storeLang: st.lang });
+      storeLang: st.lang, storeSells: st.sells });
   }
   for (const pid in offers) offers[pid].forEach((x) => x.formats.sort((a, b) => (a === "full" ? -1 : b === "full" ? 1 : 0)));
   const seen = new Set(), out = [];

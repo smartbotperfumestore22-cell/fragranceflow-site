@@ -1483,6 +1483,10 @@ function tabSettings() {
         `<label class="p-theme"><input type="radio" name="theme" value="${k}"${(s.theme || "luxury") === k ? " checked" : ""}>
           <img src="/images/themes/${k}-thumb.webp" alt="" width="320" height="180" loading="lazy"><span><b>${l}</b><small>${d}</small></span></label>`).join("")}
       <p class="p-small">لونك وصورة الغلاف (إذا رفعتها) لهما الأولوية على القالب.</p></fieldset>
+    <fieldset class="p-langs"><legend>ماذا يبيع متجرك؟</legend>
+      ${[["all", "الكل"], ["men", "رجالية"], ["women", "نسائية"]].map(([k, l]) =>
+        `<label class="p-lang"><input type="radio" name="sells" value="${k}"${(s.sells || "all") === k ? " checked" : ""}><span>${l}</span></label>`).join("")}
+      <p class="p-small">إذا اخترت رجالية أو نسائية، يختفي سؤال «العطر لمن؟» من الكويز — لأن كل ما عندك لنفس الشخص. العطور المشتركة (للجميع) تبقى تظهر في الحالتين.</p></fieldset>
     <fieldset class="p-langs"><legend>لغة الصفحة والكويز</legend>
       ${[["ar", "العربية"], ["fr", "Français"]].map(([k, l]) =>
         `<label class="p-lang"><input type="radio" name="lang" value="${k}"${(s.lang || "ar") === k ? " checked" : ""}><span>${l}</span></label>`).join("")}
@@ -1556,7 +1560,9 @@ function tabSettings() {
     const row = { whatsapp: w, city: f.city.value.trim(), instagram: f.instagram.value.trim(), website: f.website.value.trim(),
       color: noColor ? "" : f.color.value.toLowerCase(), welcome_title: f.welcome_title.value.trim(), welcome_text: f.welcome_text.value.trim(),
       theme: (f.querySelector("input[name=theme]:checked") || {}).value || "luxury",
-      lang: (f.querySelector("input[name=lang]:checked") || {}).value === "fr" ? "fr" : "ar" };
+      lang: (f.querySelector("input[name=lang]:checked") || {}).value === "fr" ? "fr" : "ar",
+      sells: ["men", "women"].includes((f.querySelector("input[name=sells]:checked") || {}).value)
+        ? f.querySelector("input[name=sells]:checked").value : "all" };
     if (w && !/^\d{11,15}$/.test(w)) return toast("رقم الواتساب غير صحيح. مثال: 0612345678", true);
     for (const k of ["instagram", "website"]) if (!https(row[k])) return toast("يجب أن تبدأ الروابط بـ https://", true);
     const b = f.querySelector("[type=submit]"); b.disabled = true;

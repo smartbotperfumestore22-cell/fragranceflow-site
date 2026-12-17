@@ -82,11 +82,11 @@ export function renderDashboard(root, d, opts = {}) {
         <h2>من أين يأتي الزوار</h2>
         ${bars(d.source, SOURCE)}
       </div>` : ""}
-      <div class="d-card d-wide">
+      ${Object.values(d.gender || {}).some((v) => Number(v) > 0) ? `<div class="d-card d-wide">
         <h2>العطر لمن؟</h2>
         <p class="d-sub">الجواب عن أول سؤال في الكويز، من الزبناء الذين أكملوه.</p>
         ${genderSplit(d.gender)}
-      </div>
+      </div>` : ""}
       <div class="d-card">
         <h2>العائلات التي يختارها زبناؤك</h2>
         ${bars(d.family, FAMILY, 9)}

@@ -65,6 +65,9 @@ const CONFIG = {
 
   // ── سؤال الميزانية — false إلا كان المتجر كولشي بثمن واحد ───
   HAS_BUDGET_QUESTION: _EXT.HAS_BUDGET_QUESTION !== undefined ? _EXT.HAS_BUDGET_QUESTION : true,
+  // ce que vend le magasin: all | men | women. Hors 'all', la question «pour qui ?» ne se pose pas:
+  // tout le rayon est deja pour la meme personne. La reponse est alors celle du magasin.
+  STORE_SELLS: _EXT.STORE_SELLS === "men" || _EXT.STORE_SELLS === "women" ? _EXT.STORE_SELLS : "all",
   STORE_KEY:           _EXT.STORE_KEY           || "",
   // ── وضع الموقع العام: بلا زر عائم، والشراء عبر رابط المحل الشريك بلا واتساب ──
   HIDE_TRIGGER:        _EXT.HIDE_TRIGGER === true,
@@ -2496,7 +2499,8 @@ function calcDynamicBudget(sizeType, lang="ar", world) {
 function buildQS(sizeType, lang="ar", world) {
   const hasDecant = CONFIG.HAS_DECANT !== false;
   const hasFull   = CONFIG.HAS_FULL   !== false;
-  const base      = lang==="fr" ? QS_FR : QS_BASE;
+  const base      = (lang==="fr" ? QS_FR : QS_BASE)
+                    .filter(q => q.id !== "gender" || CONFIG.STORE_SELLS === "all");
 
   // sizeType الفعلي — من الـ toggle أو الـ CONFIG
   const effectiveSizeType = !hasDecant ? "full"
@@ -4324,7 +4328,8 @@ window.FF_SIGNATURE_EXAMPLE = function () {
 function WidgetContent({ onClose, lang: langProp, initialStep="intro" }) {
   const [step,       setStep]       = useState(initialStep);
   const [qi,         setQi]         = useState(0);
-  const [ans,        setAns]        = useState({});
+  const [ans,        setAns]        = useState(
+    CONFIG.STORE_SELLS === "all" ? {} : { gender: CONFIG.STORE_SELLS });
   const [res,        setRes]        = useState({ main:[], similar:[] });
   const [pers,       setPers]       = useState(null);
   const [aKey,       setAKey]       = useState(0);
@@ -4420,7 +4425,7 @@ function WidgetContent({ onClose, lang: langProp, initialStep="intro" }) {
   });
 });
     window.track && window.track("quiz_complete", {
-  gender: na.gender,
+  gender: CONFIG.STORE_SELLS === "all" ? na.gender : null,   // non posee = non enregistree
   character: na.character,
   occasion: na.occasion,
   impression: na.impression,
@@ -4456,7 +4461,8 @@ function WidgetContent({ onClose, lang: langProp, initialStep="intro" }) {
   const [personaFeedback, setPersonaFeedback] = useState(null); // "yes" | "no"
 
   const reset = () => {
-    setStep(initialStep); setQi(0); setAns({});
+    setStep(initialStep); setQi(0);
+    setAns(CONFIG.STORE_SELLS === "all" ? {} : { gender: CONFIG.STORE_SELLS });
     if (CONFIG.PAGE_MODE) window.scrollTo(0, 0);
     setRes({main:[],similar:[]}); setPers(null);
     setFavPicked(null); setPersonaFeedback(null); setAKey(k=>k+1);
