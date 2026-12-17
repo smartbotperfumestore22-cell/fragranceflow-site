@@ -161,8 +161,10 @@ async function sbAll(table, select, order) {
 async function readSupabase() {
   const [perfumes, stores, offers] = await Promise.all([
     sbAll("perfumes", "*", "perfume_id"),
-    // welcome text and cover of the store's quiz page (010_store_page.sql); older databases without them still work
-    sbAll("stores", "id,name,city,website,whatsapp,instagram,logo_url,color,active,welcome_title,welcome_text,cover_url,theme", "id")
+    // the columns are listed one by one, so a new one must be added here or it never reaches the quiz:
+    // lang and sells (030, 032), welcome text and cover (010). Older databases fall back a step at a time.
+    sbAll("stores", "id,name,city,website,whatsapp,instagram,logo_url,color,active,welcome_title,welcome_text,cover_url,theme,lang,sells", "id")
+      .catch(() => sbAll("stores", "id,name,city,website,whatsapp,instagram,logo_url,color,active,welcome_title,welcome_text,cover_url,theme", "id"))
       .catch(() => sbAll("stores", "id,name,city,website,whatsapp,instagram,logo_url,color,active", "id")),
     // sizes per offer (008_offer_sizes.sql); older databases without the column still work
     sbAll("offers", "store_id,perfume_id,size,size_type,price,url,in_stock,variants", "id")

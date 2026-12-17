@@ -1,1 +1,538 @@
-null
+[
+ {
+  "id": "FF-100",
+  "name": "Parfum 0",
+  "brand": "Marque",
+  "gender": [
+   "women"
+  ],
+  "character": [
+   "floral",
+   "sweet",
+   "musky"
+  ],
+  "occasion": [
+   "daily"
+  ],
+  "season": [
+   "summer"
+  ],
+  "price": 200,
+  "size": "100ml",
+  "sizeType": "full",
+  "concentration": "EDP",
+  "notes": {
+   "top": [
+    "bergamote"
+   ],
+   "middle": [
+    "rose"
+   ],
+   "base": [
+    "musc"
+   ]
+  },
+  "imageKey": "",
+  "imageUrl": "",
+  "world": "arabian",
+  "stores": [
+   {
+    "storeId": "boutique",
+    "name": "Boutique",
+    "city": "Kénitra",
+    "price": 200,
+    "size": "100ml",
+    "variants": [],
+    "url": "https://wa.me/212600000000",
+    "page": "",
+    "whatsapp": "https://wa.me/212600000000",
+    "formats": [
+     "full"
+    ],
+    "storeWebsite": "",
+    "storeInstagram": "",
+    "storeLogo": "",
+    "storeColor": "",
+    "storeWelcomeTitle": "",
+    "storeWelcomeText": "",
+    "storeCover": "",
+    "storeTheme": "luxury",
+    "storeLang": "ar",
+    "storeSells": "all"
+   }
+  ],
+  "url": "",
+  "store": "",
+  "active": true,
+  "boost": 0
+ },
+ {
+  "id": "FF-101",
+  "name": "Parfum 1",
+  "brand": "Marque",
+  "gender": [
+   "women"
+  ],
+  "character": [
+   "floral",
+   "sweet",
+   "musky"
+  ],
+  "occasion": [
+   "daily"
+  ],
+  "season": [
+   "summer"
+  ],
+  "price": 200,
+  "size": "100ml",
+  "sizeType": "full",
+  "concentration": "EDP",
+  "notes": {
+   "top": [
+    "bergamote"
+   ],
+   "middle": [
+    "rose"
+   ],
+   "base": [
+    "musc"
+   ]
+  },
+  "imageKey": "",
+  "imageUrl": "",
+  "world": "arabian",
+  "stores": [
+   {
+    "storeId": "boutique",
+    "name": "Boutique",
+    "city": "Kénitra",
+    "price": 200,
+    "size": "100ml",
+    "variants": [],
+    "url": "https://wa.me/212600000000",
+    "page": "",
+    "whatsapp": "https://wa.me/212600000000",
+    "formats": [
+     "full"
+    ],
+    "storeWebsite": "",
+    "storeInstagram": "",
+    "storeLogo": "",
+    "storeColor": "",
+    "storeWelcomeTitle": "",
+    "storeWelcomeText": "",
+    "storeCover": "",
+    "storeTheme": "luxury",
+    "storeLang": "ar",
+    "storeSells": "all"
+   }
+  ],
+  "url": "",
+  "store": "",
+  "active": true,
+  "boost": 0
+ },
+ {
+  "id": "FF-102",
+  "name": "Parfum 2",
+  "brand": "Marque",
+  "gender": [
+   "women"
+  ],
+  "character": [
+   "floral",
+   "sweet",
+   "musky"
+  ],
+  "occasion": [
+   "daily"
+  ],
+  "season": [
+   "summer"
+  ],
+  "price": 200,
+  "size": "100ml",
+  "sizeType": "full",
+  "concentration": "EDP",
+  "notes": {
+   "top": [
+    "bergamote"
+   ],
+   "middle": [
+    "rose"
+   ],
+   "base": [
+    "musc"
+   ]
+  },
+  "imageKey": "",
+  "imageUrl": "",
+  "world": "arabian",
+  "stores": [
+   {
+    "storeId": "boutique",
+    "name": "Boutique",
+    "city": "Kénitra",
+    "price": 200,
+    "size": "100ml",
+    "variants": [],
+    "url": "https://wa.me/212600000000",
+    "page": "",
+    "whatsapp": "https://wa.me/212600000000",
+    "formats": [
+     "full"
+    ],
+    "storeWebsite": "",
+    "storeInstagram": "",
+    "storeLogo": "",
+    "storeColor": "",
+    "storeWelcomeTitle": "",
+    "storeWelcomeText": "",
+    "storeCover": "",
+    "storeTheme": "luxury",
+    "storeLang": "ar",
+    "storeSells": "all"
+   }
+  ],
+  "url": "",
+  "store": "",
+  "active": true,
+  "boost": 0
+ },
+ {
+  "id": "FF-103",
+  "name": "Parfum 3",
+  "brand": "Marque",
+  "gender": [
+   "women"
+  ],
+  "character": [
+   "floral",
+   "sweet",
+   "musky"
+  ],
+  "occasion": [
+   "daily"
+  ],
+  "season": [
+   "summer"
+  ],
+  "price": 200,
+  "size": "100ml",
+  "sizeType": "full",
+  "concentration": "EDP",
+  "notes": {
+   "top": [
+    "bergamote"
+   ],
+   "middle": [
+    "rose"
+   ],
+   "base": [
+    "musc"
+   ]
+  },
+  "imageKey": "",
+  "imageUrl": "",
+  "world": "arabian",
+  "stores": [
+   {
+    "storeId": "boutique",
+    "name": "Boutique",
+    "city": "Kénitra",
+    "price": 200,
+    "size": "100ml",
+    "variants": [],
+    "url": "https://wa.me/212600000000",
+    "page": "",
+    "whatsapp": "https://wa.me/212600000000",
+    "formats": [
+     "full"
+    ],
+    "storeWebsite": "",
+    "storeInstagram": "",
+    "storeLogo": "",
+    "storeColor": "",
+    "storeWelcomeTitle": "",
+    "storeWelcomeText": "",
+    "storeCover": "",
+    "storeTheme": "luxury",
+    "storeLang": "ar",
+    "storeSells": "all"
+   }
+  ],
+  "url": "",
+  "store": "",
+  "active": true,
+  "boost": 0
+ },
+ {
+  "id": "FF-104",
+  "name": "Parfum 4",
+  "brand": "Marque",
+  "gender": [
+   "women"
+  ],
+  "character": [
+   "floral",
+   "sweet",
+   "musky"
+  ],
+  "occasion": [
+   "daily"
+  ],
+  "season": [
+   "summer"
+  ],
+  "price": 200,
+  "size": "100ml",
+  "sizeType": "full",
+  "concentration": "EDP",
+  "notes": {
+   "top": [
+    "bergamote"
+   ],
+   "middle": [
+    "rose"
+   ],
+   "base": [
+    "musc"
+   ]
+  },
+  "imageKey": "",
+  "imageUrl": "",
+  "world": "arabian",
+  "stores": [
+   {
+    "storeId": "boutique",
+    "name": "Boutique",
+    "city": "Kénitra",
+    "price": 200,
+    "size": "100ml",
+    "variants": [],
+    "url": "https://wa.me/212600000000",
+    "page": "",
+    "whatsapp": "https://wa.me/212600000000",
+    "formats": [
+     "full"
+    ],
+    "storeWebsite": "",
+    "storeInstagram": "",
+    "storeLogo": "",
+    "storeColor": "",
+    "storeWelcomeTitle": "",
+    "storeWelcomeText": "",
+    "storeCover": "",
+    "storeTheme": "luxury",
+    "storeLang": "ar",
+    "storeSells": "all"
+   }
+  ],
+  "url": "",
+  "store": "",
+  "active": true,
+  "boost": 0
+ },
+ {
+  "id": "FF-105",
+  "name": "Parfum 5",
+  "brand": "Marque",
+  "gender": [
+   "women"
+  ],
+  "character": [
+   "floral",
+   "sweet",
+   "musky"
+  ],
+  "occasion": [
+   "daily"
+  ],
+  "season": [
+   "summer"
+  ],
+  "price": 200,
+  "size": "100ml",
+  "sizeType": "full",
+  "concentration": "EDP",
+  "notes": {
+   "top": [
+    "bergamote"
+   ],
+   "middle": [
+    "rose"
+   ],
+   "base": [
+    "musc"
+   ]
+  },
+  "imageKey": "",
+  "imageUrl": "",
+  "world": "arabian",
+  "stores": [
+   {
+    "storeId": "boutique",
+    "name": "Boutique",
+    "city": "Kénitra",
+    "price": 200,
+    "size": "100ml",
+    "variants": [],
+    "url": "https://wa.me/212600000000",
+    "page": "",
+    "whatsapp": "https://wa.me/212600000000",
+    "formats": [
+     "full"
+    ],
+    "storeWebsite": "",
+    "storeInstagram": "",
+    "storeLogo": "",
+    "storeColor": "",
+    "storeWelcomeTitle": "",
+    "storeWelcomeText": "",
+    "storeCover": "",
+    "storeTheme": "luxury",
+    "storeLang": "ar",
+    "storeSells": "all"
+   }
+  ],
+  "url": "",
+  "store": "",
+  "active": true,
+  "boost": 0
+ },
+ {
+  "id": "FF-106",
+  "name": "Parfum 6",
+  "brand": "Marque",
+  "gender": [
+   "women"
+  ],
+  "character": [
+   "floral",
+   "sweet",
+   "musky"
+  ],
+  "occasion": [
+   "daily"
+  ],
+  "season": [
+   "summer"
+  ],
+  "price": 200,
+  "size": "100ml",
+  "sizeType": "full",
+  "concentration": "EDP",
+  "notes": {
+   "top": [
+    "bergamote"
+   ],
+   "middle": [
+    "rose"
+   ],
+   "base": [
+    "musc"
+   ]
+  },
+  "imageKey": "",
+  "imageUrl": "",
+  "world": "arabian",
+  "stores": [
+   {
+    "storeId": "boutique",
+    "name": "Boutique",
+    "city": "Kénitra",
+    "price": 200,
+    "size": "100ml",
+    "variants": [],
+    "url": "https://wa.me/212600000000",
+    "page": "",
+    "whatsapp": "https://wa.me/212600000000",
+    "formats": [
+     "full"
+    ],
+    "storeWebsite": "",
+    "storeInstagram": "",
+    "storeLogo": "",
+    "storeColor": "",
+    "storeWelcomeTitle": "",
+    "storeWelcomeText": "",
+    "storeCover": "",
+    "storeTheme": "luxury",
+    "storeLang": "ar",
+    "storeSells": "all"
+   }
+  ],
+  "url": "",
+  "store": "",
+  "active": true,
+  "boost": 0
+ },
+ {
+  "id": "FF-107",
+  "name": "Parfum 7",
+  "brand": "Marque",
+  "gender": [
+   "women"
+  ],
+  "character": [
+   "floral",
+   "sweet",
+   "musky"
+  ],
+  "occasion": [
+   "daily"
+  ],
+  "season": [
+   "summer"
+  ],
+  "price": 200,
+  "size": "100ml",
+  "sizeType": "full",
+  "concentration": "EDP",
+  "notes": {
+   "top": [
+    "bergamote"
+   ],
+   "middle": [
+    "rose"
+   ],
+   "base": [
+    "musc"
+   ]
+  },
+  "imageKey": "",
+  "imageUrl": "",
+  "world": "arabian",
+  "stores": [
+   {
+    "storeId": "boutique",
+    "name": "Boutique",
+    "city": "Kénitra",
+    "price": 200,
+    "size": "100ml",
+    "variants": [],
+    "url": "https://wa.me/212600000000",
+    "page": "",
+    "whatsapp": "https://wa.me/212600000000",
+    "formats": [
+     "full"
+    ],
+    "storeWebsite": "",
+    "storeInstagram": "",
+    "storeLogo": "",
+    "storeColor": "",
+    "storeWelcomeTitle": "",
+    "storeWelcomeText": "",
+    "storeCover": "",
+    "storeTheme": "luxury",
+    "storeLang": "ar",
+    "storeSells": "all"
+   }
+  ],
+  "url": "",
+  "store": "",
+  "active": true,
+  "boost": 0
+ }
+]
